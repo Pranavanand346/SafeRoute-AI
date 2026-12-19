@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --bg-midnight: #071E24;
+  --bg-teal: #102F36;
+  --accent-lime: #DFFF45;
+  --accent-cyan: #48DDEB;
+  --accent-lavender: #B995FF;
+  --text-icy: #D8EFF0;
+  --text-warm: #F4F3E9;
+}
+
+body {
+  background-color: #071E24;
+  color: #F4F3E9;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Subtle 3D automotive panel depth */
+.panel-3d {
+  background: linear-gradient(145deg, rgba(16, 47, 54, 0.88), rgba(7, 30, 36, 0.94));
+  border: 1px solid rgba(72, 221, 235, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(216, 239, 240, 0.08);
+  backdrop-filter: blur(14px);
+}
+
+.glow-lime {
+  box-shadow: 0 0 24px rgba(223, 255, 69, 0.25);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 24px rgba(72, 221, 235, 0.18);
+}

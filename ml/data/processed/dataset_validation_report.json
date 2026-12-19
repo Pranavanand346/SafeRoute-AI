@@ -1,0 +1,440 @@
+{
+  "source": "Kaggle: s3programmer/road-accident-severity-in-india",
+  "url": "https://www.kaggle.com/datasets/s3programmer/road-accident-severity-in-india",
+  "file": "Road.csv",
+  "rows": 12316,
+  "columns_count": 32,
+  "columns": [
+    {
+      "column": "Time",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 1074,
+      "samples": [
+        "17:02:00",
+        "1:06:00",
+        "14:15:00",
+        "17:30:00"
+      ]
+    },
+    {
+      "column": "Day_of_week",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 7,
+      "samples": [
+        "Monday",
+        "Sunday",
+        "Friday",
+        "Wednesday"
+      ]
+    },
+    {
+      "column": "Age_band_of_driver",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 5,
+      "samples": [
+        "18-30",
+        "31-50",
+        "Under 18",
+        "Over 51"
+      ]
+    },
+    {
+      "column": "Sex_of_driver",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 3,
+      "samples": [
+        "Male",
+        "Female",
+        "Unknown"
+      ]
+    },
+    {
+      "column": "Educational_level",
+      "dtype": "str",
+      "null_count": 741,
+      "null_pct": 6.02,
+      "nunique": 7,
+      "samples": [
+        "Above high school",
+        "Junior high school",
+        "Elementary school",
+        "High school"
+      ]
+    },
+    {
+      "column": "Vehicle_driver_relation",
+      "dtype": "str",
+      "null_count": 579,
+      "null_pct": 4.7,
+      "nunique": 4,
+      "samples": [
+        "Employee",
+        "Unknown",
+        "Owner",
+        "Other"
+      ]
+    },
+    {
+      "column": "Driving_experience",
+      "dtype": "str",
+      "null_count": 829,
+      "null_pct": 6.73,
+      "nunique": 7,
+      "samples": [
+        "1-2yr",
+        "Above 10yr",
+        "5-10yr",
+        "2-5yr"
+      ]
+    },
+    {
+      "column": "Type_of_vehicle",
+      "dtype": "str",
+      "null_count": 950,
+      "null_pct": 7.71,
+      "nunique": 17,
+      "samples": [
+        "Automobile",
+        "Public (> 45 seats)",
+        "Lorry (41?100Q)",
+        "Public (13?45 seats)"
+      ]
+    },
+    {
+      "column": "Owner_of_vehicle",
+      "dtype": "str",
+      "null_count": 482,
+      "null_pct": 3.91,
+      "nunique": 4,
+      "samples": [
+        "Owner",
+        "Governmental",
+        "Organization",
+        "Other"
+      ]
+    },
+    {
+      "column": "Service_year_of_vehicle",
+      "dtype": "str",
+      "null_count": 3928,
+      "null_pct": 31.89,
+      "nunique": 6,
+      "samples": [
+        "Above 10yr",
+        "5-10yrs",
+        "1-2yr",
+        "2-5yrs"
+      ]
+    },
+    {
+      "column": "Defect_of_vehicle",
+      "dtype": "str",
+      "null_count": 4427,
+      "null_pct": 35.95,
+      "nunique": 3,
+      "samples": [
+        "No defect",
+        "7",
+        "5"
+      ]
+    },
+    {
+      "column": "Area_accident_occured",
+      "dtype": "str",
+      "null_count": 239,
+      "null_pct": 1.94,
+      "nunique": 14,
+      "samples": [
+        "Residential areas",
+        "Office areas",
+        "  Recreational areas",
+        " Industrial areas"
+      ]
+    },
+    {
+      "column": "Lanes_or_Medians",
+      "dtype": "str",
+      "null_count": 385,
+      "null_pct": 3.13,
+      "nunique": 7,
+      "samples": [
+        "Undivided Two way",
+        "other",
+        "Double carriageway (median)",
+        "One way"
+      ]
+    },
+    {
+      "column": "Road_allignment",
+      "dtype": "str",
+      "null_count": 142,
+      "null_pct": 1.15,
+      "nunique": 9,
+      "samples": [
+        "Tangent road with flat terrain",
+        "Tangent road with mild grade and flat terrain",
+        "Escarpments",
+        "Tangent road with rolling terrain"
+      ]
+    },
+    {
+      "column": "Types_of_Junction",
+      "dtype": "str",
+      "null_count": 887,
+      "null_pct": 7.2,
+      "nunique": 8,
+      "samples": [
+        "No junction",
+        "Y Shape",
+        "Crossing",
+        "O Shape"
+      ]
+    },
+    {
+      "column": "Road_surface_type",
+      "dtype": "str",
+      "null_count": 172,
+      "null_pct": 1.4,
+      "nunique": 5,
+      "samples": [
+        "Asphalt roads",
+        "Earth roads",
+        "Asphalt roads with some distress",
+        "Gravel roads"
+      ]
+    },
+    {
+      "column": "Road_surface_conditions",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 4,
+      "samples": [
+        "Dry",
+        "Wet or damp",
+        "Snow",
+        "Flood over 3cm. deep"
+      ]
+    },
+    {
+      "column": "Light_conditions",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 4,
+      "samples": [
+        "Daylight",
+        "Darkness - lights lit",
+        "Darkness - no lighting",
+        "Darkness - lights unlit"
+      ]
+    },
+    {
+      "column": "Weather_conditions",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 9,
+      "samples": [
+        "Normal",
+        "Raining",
+        "Raining and Windy",
+        "Cloudy"
+      ]
+    },
+    {
+      "column": "Type_of_collision",
+      "dtype": "str",
+      "null_count": 155,
+      "null_pct": 1.26,
+      "nunique": 10,
+      "samples": [
+        "Collision with roadside-parked vehicles",
+        "Vehicle with vehicle collision",
+        "Collision with roadside objects",
+        "Collision with animals"
+      ]
+    },
+    {
+      "column": "Number_of_vehicles_involved",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 6,
+      "samples": [
+        "2",
+        "1",
+        "3",
+        "6"
+      ]
+    },
+    {
+      "column": "Number_of_casualties",
+      "dtype": "int64",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 8,
+      "samples": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "column": "Vehicle_movement",
+      "dtype": "str",
+      "null_count": 308,
+      "null_pct": 2.5,
+      "nunique": 13,
+      "samples": [
+        "Going straight",
+        "U-Turn",
+        "Moving Backward",
+        "Turnover"
+      ]
+    },
+    {
+      "column": "Casualty_class",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 4,
+      "samples": [
+        "na",
+        "Driver or rider",
+        "Pedestrian",
+        "Passenger"
+      ]
+    },
+    {
+      "column": "Sex_of_casualty",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 3,
+      "samples": [
+        "na",
+        "Male",
+        "Female"
+      ]
+    },
+    {
+      "column": "Age_band_of_casualty",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 6,
+      "samples": [
+        "na",
+        "31-50",
+        "18-30",
+        "Under 18"
+      ]
+    },
+    {
+      "column": "Casualty_severity",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 4,
+      "samples": [
+        "na",
+        "3",
+        "2",
+        "1"
+      ]
+    },
+    {
+      "column": "Work_of_casuality",
+      "dtype": "str",
+      "null_count": 3198,
+      "null_pct": 25.97,
+      "nunique": 7,
+      "samples": [
+        "Driver",
+        "Other",
+        "Unemployed",
+        "Employee"
+      ]
+    },
+    {
+      "column": "Fitness_of_casuality",
+      "dtype": "str",
+      "null_count": 2635,
+      "null_pct": 21.39,
+      "nunique": 5,
+      "samples": [
+        "Normal",
+        "Deaf",
+        "Other",
+        "Blind"
+      ]
+    },
+    {
+      "column": "Pedestrian_movement",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 9,
+      "samples": [
+        "Not a Pedestrian",
+        "Crossing from driver's nearside",
+        "Crossing from nearside - masked by parked or statioNot a Pedestrianry vehicle",
+        "Unknown or other"
+      ]
+    },
+    {
+      "column": "Cause_of_accident",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 20,
+      "samples": [
+        "Moving Backward",
+        "Overtaking",
+        "Changing lane to the left",
+        "Changing lane to the right"
+      ]
+    },
+    {
+      "column": "Accident_severity",
+      "dtype": "str",
+      "null_count": 0,
+      "null_pct": 0.0,
+      "nunique": 3,
+      "samples": [
+        "Slight Injury",
+        "Serious Injury",
+        "Fatal injury"
+      ]
+    }
+  ],
+  "target_column": "Casualty_severity",
+  "target_distribution": {
+    "3": {
+      "count": 7076,
+      "pct": 57.45
+    },
+    "na": {
+      "count": 4443,
+      "pct": 36.08
+    },
+    "2": {
+      "count": 771,
+      "pct": 6.26
+    },
+    "1": {
+      "count": 26,
+      "pct": 0.21
+    }
+  }
+}

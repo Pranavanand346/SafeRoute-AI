@@ -1,0 +1,225 @@
+{
+  "split": {
+    "train": 8621,
+    "val": 1847,
+    "test": 1848
+  },
+  "three_class_results": [
+    {
+      "model": "DecisionTree_3Class",
+      "macro_f1": 0.2826,
+      "roc_auc": 0.5842,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8727,
+          "recall": 0.3903,
+          "f1": 0.5393,
+          "support": 1563
+        },
+        "Serious Injury": {
+          "precision": 0.1724,
+          "recall": 0.4962,
+          "f1": 0.2559,
+          "support": 262
+        },
+        "Fatal injury": {
+          "precision": 0.0278,
+          "recall": 0.4783,
+          "f1": 0.0526,
+          "support": 23
+        }
+      },
+      "confusion_matrix": [
+        [
+          610,
+          617,
+          336
+        ],
+        [
+          84,
+          130,
+          48
+        ],
+        [
+          5,
+          7,
+          11
+        ]
+      ]
+    },
+    {
+      "model": "RandomForest_3Class",
+      "macro_f1": 0.3896,
+      "roc_auc": 0.687,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8718,
+          "recall": 0.7351,
+          "f1": 0.7976,
+          "support": 1563
+        },
+        "Serious Injury": {
+          "precision": 0.2274,
+          "recall": 0.3168,
+          "f1": 0.2648,
+          "support": 262
+        },
+        "Fatal injury": {
+          "precision": 0.0606,
+          "recall": 0.4348,
+          "f1": 0.1064,
+          "support": 23
+        }
+      },
+      "confusion_matrix": [
+        [
+          1149,
+          280,
+          134
+        ],
+        [
+          158,
+          83,
+          21
+        ],
+        [
+          11,
+          2,
+          10
+        ]
+      ]
+    },
+    {
+      "model": "XGBoost_3Class",
+      "macro_f1": 0.3258,
+      "roc_auc": 0.6786,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8494,
+          "recall": 0.9994,
+          "f1": 0.9183,
+          "support": 1563
+        },
+        "Serious Injury": {
+          "precision": 0.8889,
+          "recall": 0.0305,
+          "f1": 0.059,
+          "support": 262
+        },
+        "Fatal injury": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 23
+        }
+      },
+      "confusion_matrix": [
+        [
+          1562,
+          1,
+          0
+        ],
+        [
+          254,
+          8,
+          0
+        ],
+        [
+          23,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "binary_results": [
+    {
+      "model": "DecisionTree_Binary",
+      "macro_f1": 0.5143,
+      "roc_auc": 0.5425,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8533,
+          "recall": 0.778,
+          "f1": 0.8139,
+          "support": 1563
+        },
+        "Severe (Fatal/Serious)": {
+          "precision": 0.1797,
+          "recall": 0.2667,
+          "f1": 0.2147,
+          "support": 285
+        }
+      },
+      "confusion_matrix": [
+        [
+          1216,
+          347
+        ],
+        [
+          209,
+          76
+        ]
+      ]
+    },
+    {
+      "model": "RandomForest_Binary",
+      "macro_f1": 0.542,
+      "roc_auc": 0.6108,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8689,
+          "recall": 0.755,
+          "f1": 0.8079,
+          "support": 1563
+        },
+        "Severe (Fatal/Serious)": {
+          "precision": 0.2184,
+          "recall": 0.3754,
+          "f1": 0.2761,
+          "support": 285
+        }
+      },
+      "confusion_matrix": [
+        [
+          1180,
+          383
+        ],
+        [
+          178,
+          107
+        ]
+      ]
+    },
+    {
+      "model": "XGBoost_Binary",
+      "macro_f1": 0.5253,
+      "roc_auc": 0.5929,
+      "per_class": {
+        "Slight Injury": {
+          "precision": 0.8694,
+          "recall": 0.6987,
+          "f1": 0.7747,
+          "support": 1563
+        },
+        "Severe (Fatal/Serious)": {
+          "precision": 0.2044,
+          "recall": 0.4246,
+          "f1": 0.2759,
+          "support": 285
+        }
+      },
+      "confusion_matrix": [
+        [
+          1092,
+          471
+        ],
+        [
+          164,
+          121
+        ]
+      ]
+    }
+  ],
+  "selected_model": "XGBoost_Binary"
+}

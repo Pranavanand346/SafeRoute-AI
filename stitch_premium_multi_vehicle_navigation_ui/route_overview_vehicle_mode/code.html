@@ -1,0 +1,492 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Overview (Smoked Titanium) — ApexRoute</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D84315',
+        'success': '#0D3B4C',
+        'warning': '#B45309',
+        'light-primary': '#002532',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D3B4C',
+        'light-on-primary-container': '#7DA5B9',
+        'light-secondary': '#B12D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE5E2F',
+        'light-on-secondary-container': '#581200',
+        'light-tertiary': '#331C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4D300A',
+        'light-on-tertiary-container': '#C29769',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F2',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FCF9F2',
+        'light-surface-dim': '#DCDAD3',
+        'light-surface-bright': '#FCF9F2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EC',
+        'light-surface-container': '#F1EEE7',
+        'light-surface-container-high': '#EBE8E1',
+        'light-surface-container-highest': '#E5E2DB',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#DDE3E8',
+        'light-on-surface-variant': '#41484C',
+        'light-outline': '#71787C',
+        'light-outline-variant': '#C1C7CC',
+        'light-inverse-surface': '#31312C',
+        'light-inverse-on-surface': '#F3F0E9',
+        'light-inverse-primary': '#A4CCE1',
+        'dark-primary': '#A4CCE1',
+        'dark-on-primary': '#033546',
+        'dark-primary-container': '#0D3B4C',
+        'dark-on-primary-container': '#7DA5B9',
+        'dark-secondary': '#FFB5A0',
+        'dark-on-secondary': '#601400',
+        'dark-secondary-container': '#BE3100',
+        'dark-on-secondary-container': '#FFDDD4',
+        'dark-tertiary': '#EDBE8C',
+        'dark-on-tertiary': '#462A05',
+        'dark-tertiary-container': '#4D300A',
+        'dark-on-tertiary-container': '#C29769',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E5E2DB',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2A2A26',
+        'dark-surface-container-highest': '#353530',
+        'dark-on-surface': '#E5E2DB',
+        'dark-surface-variant': '#41484C',
+        'dark-on-surface-variant': '#C1C7CC',
+        'dark-outline': '#8B9296',
+        'dark-outline-variant': '#41484C',
+        'dark-inverse-surface': '#E5E2DB',
+        'dark-inverse-on-surface': '#31312C',
+        'dark-inverse-primary': '#3C6376',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface flex flex-col border-x border-dark-outline-variant" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Cockpit Header: Route Inputs & Vehicle Mode Switcher -->
+    <header class="bg-dark-surface-container-lowest border-b-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-3 flex flex-col gap-2.5 z-20">
+      <!-- Origin / Destination Row -->
+      <div class="flex items-center gap-2">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to map search" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="flex-1 min-w-0 rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant px-3 py-1.5 flex flex-col gap-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-dark-primary shrink-0"></span>
+            <span class="font-body text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">Santa Monica Pier</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-sm bg-dark-secondary shrink-0"></span>
+            <span class="font-body text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Mulholland Ridge Overlook</span>
+          </div>
+        </div>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Swap origin and destination" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">swap_vert</span>
+        </button>
+      </div>
+
+      <!-- Multi-Vehicle Mode Switcher (Hero: 2-Wheeler) -->
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="w-full">
+        <div role="tablist" aria-label="Vehicle mode" class="grid grid-cols-3 gap-1 p-1 rounded bg-dark-surface-container border-[1.5px] border-dark-outline-variant">
+          <button role="tab" id="tab-moto" data-vehicle="moto" aria-selected="true" tabindex="0" class="vehicle-tab inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary font-body text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">two_wheeler</span>
+            <span data-design-text-token="label-md">2-Wheeler</span>
+          </button>
+          <button role="tab" id="tab-car" data-vehicle="car" aria-selected="false" tabindex="-1" class="vehicle-tab inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2 py-1.5 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md">Car</span>
+          </button>
+          <button role="tab" id="tab-van" data-vehicle="van" aria-selected="false" tabindex="-1" class="vehicle-tab inline-flex items-center justify-center gap-1.5 min-h-[40px] px-2 py-1.5 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-md">Van / SUV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Route Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto">
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-dark-surface-variant text-dark-on-surface border border-dark-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px] text-dark-primary" aria-hidden="true">route</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">Twisty Roads</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="font-body text-label-md" data-design-text-token="label-md">Avoid Tolls</span>
+        </button>
+        <a href="../hazard-settings/HazardSettings.html" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-dark-surface-container-low text-dark-tertiary border border-dark-outline-variant hover:border-dark-tertiary transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px] text-dark-tertiary" aria-hidden="true">tune</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">Hazard Alerts</span>
+        </a>
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-dark-surface-container-low text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[15px] text-dark-secondary" aria-hidden="true">local_gas_station</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">Fuel Stops</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Map Viewport -->
+    <main class="relative flex-1 min-h-[280px] bg-dark-surface-container-low overflow-hidden">
+      <!-- Topographic & Street Vector Map -->
+      <svg viewBox="0 0 390 290" class="w-full h-full block" aria-label="Interactive route map showing Mulholland Ridge and alternative paths">
+        <!-- Terrain Contour Lines -->
+        <path d="M-20,60 Q90,30 190,85 T410,55" fill="none" class="stroke-dark-outline-variant opacity-50" stroke-width="1"></path>
+        <path d="M-20,120 Q110,95 220,145 T410,115" fill="none" class="stroke-dark-outline-variant opacity-50" stroke-width="1"></path>
+        <path d="M-20,190 Q130,165 240,210 T410,175" fill="none" class="stroke-dark-outline-variant opacity-40" stroke-width="1"></path>
+
+        <!-- Secondary Street Grid -->
+        <path d="M40,0 L70,290 M155,0 L140,290 M280,0 L310,290" fill="none" class="stroke-dark-surface-container-highest" stroke-width="3"></path>
+        <path d="M0,75 L390,95 M0,215 L390,195" fill="none" class="stroke-dark-surface-container-highest" stroke-width="3"></path>
+
+        <!-- Alternative Route 3 (Topanga Canyon) -->
+        <path id="map-route-3" d="M62,242 C72,175 110,145 148,118 C185,92 245,82 322,52" fill="none" class="stroke-dark-outline opacity-60" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"></path>
+
+        <!-- Alternative Route 2 (Pacific Coast Hwy) -->
+        <path id="map-route-2" d="M62,242 C125,248 215,232 278,176 C310,146 318,98 322,52" fill="none" class="stroke-dark-outline opacity-70" stroke-width="4.5" stroke-linecap="round"></path>
+
+        <!-- Primary Selected Route (Mulholland Ridge) -->
+        <path id="map-route-1" d="M62,242 C85,195 132,188 168,142 C196,106 238,118 274,82 C292,64 308,58 322,52" fill="none" class="stroke-dark-primary" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <!-- Fuel Stop Marker along Route -->
+        <g transform="translate(168, 142)">
+          <rect x="-11" y="-11" width="22" height="22" rx="4" class="fill-dark-surface-container-lowest stroke-dark-secondary" stroke-width="1.5"></rect>
+          <circle cx="0" cy="0" r="3.5" class="fill-dark-secondary"></circle>
+        </g>
+
+        <!-- Origin GPS Puck -->
+        <g transform="translate(62, 242)">
+          <circle cx="0" cy="0" r="12" class="fill-dark-primary opacity-25"></circle>
+          <circle cx="0" cy="0" r="6" class="fill-dark-primary stroke-dark-surface-container-lowest" stroke-width="2"></circle>
+        </g>
+
+        <!-- Destination Pin -->
+        <g transform="translate(322, 52)">
+          <rect x="-8" y="-8" width="16" height="16" rx="4" class="fill-dark-secondary stroke-dark-surface-container-lowest" stroke-width="2"></rect>
+        </g>
+      </svg>
+
+      <!-- Floating Top-Left Telemetry Pill -->
+      <div class="absolute top-3 left-3 rounded bg-dark-surface-container-lowest border-[1.5px] border-dark-outline-variant px-2.5 py-1.5 flex items-center gap-2 z-10">
+        <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">terrain</span>
+        <span id="map-telemetry-pill" class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">6.4% grade · 184 curves</span>
+      </div>
+
+      <!-- Floating Top-Right Map Controls -->
+      <div class="absolute top-3 right-3 flex flex-col gap-2 z-10">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Map layers" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container-lowest text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[19px]" aria-hidden="true">layers</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Recenter route" class="inline-flex items-center justify-center w-10 h-10 rounded bg-dark-surface-container-lowest text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[19px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <!-- Floating Bottom-Left Active Route Badge -->
+      <div class="absolute bottom-3 left-3 rounded-sm bg-dark-primary text-dark-on-primary px-2.5 py-1 flex items-center gap-1.5 z-10">
+        <span class="font-mono text-mono-sm tabular-nums" id="map-eta-badge" data-design-text-token="mono-sm">41 min · 34.6 km</span>
+      </div>
+    </main>
+
+    <!-- Bottom Cockpit Sheet: Vehicle Advisory, 3 Route Alternatives & Primary CTA -->
+    <section aria-label="Route alternatives" class="bg-dark-surface-container-lowest border-t-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-4 flex flex-col gap-2.5 z-20">
+      <!-- Vehicle-Specific Advisory Strip -->
+      <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="material-symbols-outlined text-[16px] text-dark-secondary shrink-0" aria-hidden="true">info</span>
+          <span id="vehicle-advisory" class="font-body text-label-md text-dark-on-surface truncate" data-design-text-token="label-md">Lane filtering active · Fuel in 14.2 km</span>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums shrink-0" id="arrival-time" data-design-text-token="mono-sm">ETA 10:43</span>
+      </div>
+
+      <!-- 3 Compact Route Alternatives -->
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Select route">
+        <!-- Route 1 (Selected) -->
+        <div role="radio" aria-checked="true" tabindex="0" data-route-id="1" data-component-id="card-interactive-selected" data-component-type="card" data-component-variant="interactive" class="route-card rounded bg-dark-surface-variant border-[1.5px] border-dark-primary px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors duration-state-change ease-state-change">
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <h2 class="font-body text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Mulholland Ridge</h2>
+              <span class="px-1.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-body text-label-sm shrink-0" data-route-tag="1" data-design-text-token="label-sm">Twisty 9.2</span>
+            </div>
+            <p class="font-body text-body-md text-dark-on-surface-variant truncate" data-route-meta="1" data-design-text-token="body-md">34.6 km · Paved canyon · High grip</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-mono text-mono-lg text-dark-primary tabular-nums block" data-route-time="1" data-design-text-token="mono-lg">41 min</span>
+          </div>
+        </div>
+
+        <!-- Route 2 -->
+        <div role="radio" aria-checked="false" tabindex="0" data-route-id="2" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="route-card rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <h2 class="font-body text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Pacific Coast Hwy</h2>
+              <span class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant font-body text-label-sm shrink-0" data-route-tag="2" data-design-text-token="label-sm">Fastest</span>
+            </div>
+            <p class="font-body text-body-md text-dark-on-surface-variant truncate" data-route-meta="2" data-design-text-token="body-md">31.2 km · Coastal flats · Moderate traffic</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-mono text-mono-lg text-dark-on-surface tabular-nums block" data-route-time="2" data-design-text-token="mono-lg">37 min</span>
+          </div>
+        </div>
+
+        <!-- Route 3 -->
+        <div role="radio" aria-checked="false" tabindex="0" data-route-id="3" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="route-card rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant px-3 py-2.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+              <h2 class="font-body text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Topanga Canyon</h2>
+              <span class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant font-body text-label-sm shrink-0" data-route-tag="3" data-design-text-token="label-sm">Scenic</span>
+            </div>
+            <p class="font-body text-body-md text-dark-on-surface-variant truncate" data-route-meta="3" data-design-text-token="body-md">36.8 km · Shaded pass · Light traffic</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-mono text-mono-lg text-dark-on-surface tabular-nums block" data-route-time="3" data-design-text-token="mono-lg">46 min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Action Footer -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <a href="../fuel-stops/FuelStops.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2.5 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_gas_station</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Fuel</span>
+        </a>
+
+        <a id="start-cta" href="../active-navigation/ActiveNavigation.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="col-span-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded bg-dark-primary text-dark-on-primary border border-dark-primary hover:opacity-90 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">navigation</span>
+          <span id="start-cta-label" class="font-body text-label-lg" data-design-text-token="label-lg">Start Ride</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const vehicleProfiles = {
+        moto: {
+          telemetry: '6.4% grade · 184 curves',
+          advisory: 'Lane filtering active · Fuel in 14.2 km',
+          cta: 'Start Ride',
+          eta: 'ETA 10:43',
+          routes: {
+            1: { time: '41 min', dist: '34.6 km', tag: 'Twisty 9.2', meta: '34.6 km · Paved canyon · High grip' },
+            2: { time: '37 min', dist: '31.2 km', tag: 'Fastest', meta: '31.2 km · Coastal flats · Moderate traffic' },
+            3: { time: '46 min', dist: '36.8 km', tag: 'Scenic', meta: '36.8 km · Shaded pass · Light traffic' }
+          }
+        },
+        car: {
+          telemetry: '2 lanes · HOV available',
+          advisory: 'Toll-free coastal route · Moderate PCH traffic',
+          cta: 'Start Drive',
+          eta: 'ETA 10:36',
+          routes: {
+            1: { time: '44 min', dist: '34.6 km', tag: 'Scenic', meta: '34.6 km · Mountain two-lane · 184 curves' },
+            2: { time: '34 min', dist: '31.2 km', tag: 'Fastest', meta: '31.2 km · Coastal highway · HOV lane' },
+            3: { time: '49 min', dist: '36.8 km', tag: 'Backup', meta: '36.8 km · Canyon road · Slow passing' }
+          }
+        },
+        van: {
+          telemetry: '3.2m clearance · Low grade',
+          advisory: 'Tight canyon hairpins avoided · Wide shoulders',
+          cta: 'Start Route',
+          eta: 'ETA 10:41',
+          routes: {
+            1: { time: '52 min', dist: '34.6 km', tag: 'Steep 6.4%', meta: '34.6 km · Narrow turns · Caution advised' },
+            2: { time: '39 min', dist: '31.2 km', tag: 'Recommended', meta: '31.2 km · Wide highway · No height limits' },
+            3: { time: '55 min', dist: '36.8 km', tag: 'Alternate', meta: '36.8 km · Winding pass · Heavy grade' }
+          }
+        }
+      };
+
+      let activeVehicle = 'moto';
+      let activeRoute = '1';
+
+      const vehicleTabs = document.querySelectorAll('.vehicle-tab');
+      const routeCards = document.querySelectorAll('.route-card');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const telemetryEl = document.getElementById('map-telemetry-pill');
+      const advisoryEl = document.getElementById('vehicle-advisory');
+      const etaEl = document.getElementById('arrival-time');
+      const mapEtaBadge = document.getElementById('map-eta-badge');
+      const ctaLabel = document.getElementById('start-cta-label');
+
+      function updateView() {
+        const profile = vehicleProfiles[activeVehicle];
+        telemetryEl.textContent = profile.telemetry;
+        advisoryEl.textContent = profile.advisory;
+        etaEl.textContent = profile.eta;
+        ctaLabel.textContent = profile.cta;
+
+        const r = profile.routes[activeRoute];
+        mapEtaBadge.textContent = r.time + ' · ' + r.dist;
+
+        routeCards.forEach(function (card) {
+          const id = card.getAttribute('data-route-id');
+          const data = profile.routes[id];
+          card.querySelector('[data-route-time="' + id + '"]').textContent = data.time;
+          card.querySelector('[data-route-tag="' + id + '"]').textContent = data.tag;
+          card.querySelector('[data-route-meta="' + id + '"]').textContent = data.meta;
+
+          const isSelected = id === activeRoute;
+          card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            card.classList.remove('bg-dark-surface-container-low', 'border-dark-outline-variant');
+            card.classList.add('bg-dark-surface-variant', 'border-dark-primary');
+            card.querySelector('[data-route-time="' + id + '"]').classList.add('text-dark-primary');
+            card.querySelector('[data-route-time="' + id + '"]').classList.remove('text-dark-on-surface');
+          } else {
+            card.classList.add('bg-dark-surface-container-low', 'border-dark-outline-variant');
+            card.classList.remove('bg-dark-surface-variant', 'border-dark-primary');
+            card.querySelector('[data-route-time="' + id + '"]').classList.remove('text-dark-primary');
+            card.querySelector('[data-route-time="' + id + '"]').classList.add('text-dark-on-surface');
+          }
+        });
+      }
+
+      vehicleTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeVehicle = tab.getAttribute('data-vehicle');
+          vehicleTabs.forEach(function (t) {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.setAttribute('tabindex', selected ? '0' : '-1');
+            if (selected) {
+              t.classList.add('bg-dark-primary', 'text-dark-on-primary');
+              t.classList.remove('text-dark-on-surface-variant');
+            } else {
+              t.classList.remove('bg-dark-primary', 'text-dark-on-primary');
+              t.classList.add('text-dark-on-surface-variant');
+            }
+          });
+          updateView();
+        });
+      });
+
+      routeCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          activeRoute = card.getAttribute('data-route-id');
+          updateView();
+        });
+      });
+
+      filterChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const pressed = chip.getAttribute('aria-pressed') === 'true';
+          chip.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+          if (!pressed) {
+            chip.classList.remove('bg-dark-surface-container-low', 'border-dark-outline-variant');
+            chip.classList.add('bg-dark-surface-variant', 'border-dark-primary');
+          } else {
+            chip.classList.add('bg-dark-surface-container-low', 'border-dark-outline-variant');
+            chip.classList.remove('bg-dark-surface-variant', 'border-dark-primary');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

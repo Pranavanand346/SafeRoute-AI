@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fuel &amp; Charging Stops — ApexRoute</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D84315',
+        'success': '#0D3B4C',
+        'warning': '#B45309',
+        'light-primary': '#002532',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D3B4C',
+        'light-on-primary-container': '#7DA5B9',
+        'light-secondary': '#B12D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE5E2F',
+        'light-on-secondary-container': '#581200',
+        'light-tertiary': '#331C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4D300A',
+        'light-on-tertiary-container': '#C29769',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F2',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FCF9F2',
+        'light-surface-dim': '#DCDAD3',
+        'light-surface-bright': '#FCF9F2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EC',
+        'light-surface-container': '#F1EEE7',
+        'light-surface-container-high': '#EBE8E1',
+        'light-surface-container-highest': '#E5E2DB',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#DDE3E8',
+        'light-on-surface-variant': '#41484C',
+        'light-outline': '#71787C',
+        'light-outline-variant': '#C1C7CC',
+        'light-inverse-surface': '#31312C',
+        'light-inverse-on-surface': '#F3F0E9',
+        'light-inverse-primary': '#A4CCE1',
+        'dark-primary': '#A4CCE1',
+        'dark-on-primary': '#033546',
+        'dark-primary-container': '#0D3B4C',
+        'dark-on-primary-container': '#7DA5B9',
+        'dark-secondary': '#FFB5A0',
+        'dark-on-secondary': '#601400',
+        'dark-secondary-container': '#BE3100',
+        'dark-on-secondary-container': '#FFDDD4',
+        'dark-tertiary': '#EDBE8C',
+        'dark-on-tertiary': '#462A05',
+        'dark-tertiary-container': '#4D300A',
+        'dark-on-tertiary-container': '#C29769',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E5E2DB',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2A2A26',
+        'dark-surface-container-highest': '#353530',
+        'dark-on-surface': '#E5E2DB',
+        'dark-surface-variant': '#41484C',
+        'dark-on-surface-variant': '#C1C7CC',
+        'dark-outline': '#8B9296',
+        'dark-outline-variant': '#41484C',
+        'dark-inverse-surface': '#E5E2DB',
+        'dark-inverse-on-surface': '#31312C',
+        'dark-inverse-primary': '#3C6376',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface flex flex-col border-x border-dark-outline-variant" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header & Filter Switcher -->
+    <header class="bg-dark-surface-container-lowest border-b-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-3 flex flex-col gap-3 z-20">
+      <div class="flex items-center justify-between gap-2">
+        <a href="../active-navigation/ActiveNavigation.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to active navigation" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="min-w-0 flex-1">
+          <h1 class="font-headline text-headline-lg-mobile text-dark-on-surface truncate" data-design-text-token="headline-lg-mobile">Fuel &amp; Charging</h1>
+          <span class="font-body text-label-sm text-dark-on-surface-variant block truncate" data-design-text-token="label-sm">Along Mulholland Dr · Est. range 142 km</span>
+        </div>
+        <span class="font-mono text-mono-sm tabular-nums px-2 py-1 rounded-sm bg-dark-primary-container text-dark-on-primary-container shrink-0" data-design-text-token="mono-sm">4 stops</span>
+      </div>
+
+      <!-- Energy Type Filter Tabs -->
+      <div data-component-id="tabs-segmented" data-component-type="tabs" data-component-variant="segmented" role="tablist" aria-label="Filter stops by energy type" class="grid grid-cols-3 p-1 rounded bg-dark-surface-container-low border border-dark-outline-variant gap-1">
+        <button type="button" role="tab" aria-selected="true" data-filter="all" class="stop-filter flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-primary text-dark-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="font-body text-label-md" data-design-text-token="label-md">All</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="fuel" class="stop-filter flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_gas_station</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">Fuel</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="ev" class="stop-filter flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ev_station</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">EV Fast</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stop List -->
+    <main class="flex-1 px-page-margin py-3 flex flex-col gap-2.5 overflow-y-auto">
+
+      <!-- Stop 1 (Selected Default) -->
+      <button type="button" role="radio" aria-checked="true" data-stop-id="1" data-stop-type="fuel" data-stop-name="Shell Canyon Outpost" data-stop-detour="+2 min · 14.2 km ahead" class="stop-card w-full text-left rounded bg-dark-surface-variant border-[1.5px] border-dark-primary p-3.5 flex flex-col gap-2 transition-colors duration-state-change ease-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-sm bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_gas_station</span>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Shell Canyon Outpost</span>
+              <span class="font-body text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">91 / 95 Octane · Wide apron</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-md text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-md">+2 min</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">14.2 km ahead · $5.19/gal</span>
+          <span class="font-body text-label-sm px-2 py-0.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container shrink-0" data-design-text-token="label-sm">2-Wheeler Friendly</span>
+        </div>
+      </button>
+
+      <!-- Stop 2 -->
+      <button type="button" role="radio" aria-checked="false" data-stop-id="2" data-stop-type="ev" data-stop-name="Topanga Ridge EV Hub" data-stop-detour="+4 min · 18.6 km ahead" class="stop-card w-full text-left rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant hover:border-dark-outline p-3.5 flex flex-col gap-2 transition-colors duration-state-change ease-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ev_station</span>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Topanga Ridge EV Hub</span>
+              <span class="font-body text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">250 kW CCS · 4 of 6 bays open</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-md text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-md">+4 min</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">18.6 km ahead · $0.42/kWh</span>
+          <span class="font-body text-label-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">Covered Bays</span>
+        </div>
+      </button>
+
+      <!-- Stop 3 -->
+      <button type="button" role="radio" aria-checked="false" data-stop-id="3" data-stop-type="fuel" data-stop-name="Chevron Pacific Coast" data-stop-detour="On route · 24.8 km ahead" class="stop-card w-full text-left rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant hover:border-dark-outline p-3.5 flex flex-col gap-2 transition-colors duration-state-change ease-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_gas_station</span>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Chevron Pacific Coast</span>
+              <span class="font-body text-label-sm text-dark-on-surface-variant truncate" data-design-text-token="label-sm">87 / 91 / Diesel · High clearance</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-md text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-md">On route</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">24.8 km ahead · $4.94/gal</span>
+          <span class="font-body text-label-sm px-2 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">All Vehicles</span>
+        </div>
+      </button>
+
+      <!-- Stop 4 (With Road Access Caution) -->
+      <button type="button" role="radio" aria-checked="false" data-stop-id="4" data-stop-type="ev" data-stop-name="Malibu Creek Supercharger" data-stop-detour="+6 min · 29.1 km ahead" class="stop-card w-full text-left rounded bg-dark-surface-container-low border-[1.5px] border-dark-outline-variant hover:border-dark-outline p-3.5 flex flex-col gap-2 transition-colors duration-state-change ease-state-change">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-sm bg-dark-tertiary-container text-dark-tertiary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ev_station</span>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Malibu Creek Supercharger</span>
+              <span class="font-body text-label-sm text-dark-tertiary truncate" data-design-text-token="label-sm">Steep gravel turn-in · 2/8 bays open</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-md text-dark-tertiary tabular-nums shrink-0" data-design-text-token="mono-md">+6 min</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">29.1 km ahead · $0.46/kWh</span>
+          <span class="font-body text-label-sm px-2 py-0.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container shrink-0" data-design-text-token="label-sm">Rough Entry</span>
+        </div>
+      </button>
+
+    </main>
+
+    <!-- Bottom Selected Stop Summary & CTA -->
+    <footer class="bg-dark-surface-container-lowest border-t-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-4 flex flex-col gap-2.5 z-20">
+      <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant px-3 py-2 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex flex-col">
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Selected Waypoint</span>
+          <span id="selected-stop-name" class="font-body text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">Shell Canyon Outpost</span>
+        </div>
+        <span id="selected-stop-detour" class="font-mono text-mono-sm text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">+2 min · 14.2 km ahead</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <a href="../route-overview-titanium/RouteOverviewTitanium.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="col-span-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2.5 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">alt_route</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Routes</span>
+        </a>
+
+        <a href="../active-navigation/ActiveNavigation.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="col-span-2 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded bg-dark-primary text-dark-on-primary border border-dark-primary hover:opacity-90 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_location_alt</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Add Stop &amp; Resume</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var filterTabs = document.querySelectorAll('.stop-filter');
+      var stopCards = document.querySelectorAll('.stop-card');
+      var selectedName = document.getElementById('selected-stop-name');
+      var selectedDetour = document.getElementById('selected-stop-detour');
+
+      filterTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter');
+          filterTabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              t.classList.add('bg-dark-primary', 'text-dark-on-primary');
+              t.classList.remove('text-dark-on-surface-variant');
+            } else {
+              t.classList.remove('bg-dark-primary', 'text-dark-on-primary');
+              t.classList.add('text-dark-on-surface-variant');
+            }
+          });
+
+          stopCards.forEach(function (card) {
+            var type = card.getAttribute('data-stop-type');
+            card.hidden = filter !== 'all' && type !== filter;
+          });
+        });
+      });
+
+      stopCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          stopCards.forEach(function (c) {
+            var isSelected = c === card;
+            c.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              c.classList.remove('bg-dark-surface-container-low', 'border-dark-outline-variant');
+              c.classList.add('bg-dark-surface-variant', 'border-dark-primary');
+            } else {
+              c.classList.add('bg-dark-surface-container-low', 'border-dark-outline-variant');
+              c.classList.remove('bg-dark-surface-variant', 'border-dark-primary');
+            }
+          });
+
+          if (selectedName) selectedName.textContent = card.getAttribute('data-stop-name');
+          if (selectedDetour) selectedDetour.textContent = card.getAttribute('data-stop-detour');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

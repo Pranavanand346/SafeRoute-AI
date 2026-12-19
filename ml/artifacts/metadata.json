@@ -1,0 +1,25 @@
+{
+  "model_version": "1.0.0",
+  "selected_model": "XGBoost_Binary",
+  "target_type": "binary_severity (Severe [Fatal+Serious] vs Slight)",
+  "dataset": "Kaggle: s3programmer/road-accident-severity-in-india (Road.csv, 12,316 rows)",
+  "trained_at": "2026-12-17T07:46:41.286002+00:00",
+  "features": [
+    "Hour_of_day",
+    "Day_of_week",
+    "Type_of_vehicle",
+    "Lanes_or_Medians",
+    "Road_allignment",
+    "Types_of_Junction",
+    "Road_surface_type",
+    "Road_surface_conditions",
+    "Light_conditions",
+    "Weather_conditions"
+  ],
+  "limitations": [
+    "Trained on historical accident records; estimates severity given conditions, not crash occurrence probability.",
+    "No GPS coordinates in source dataset; cannot be assumed representative of all Indian rural roads."
+  ],
+  "operating_threshold": 0.463,
+  "validation_brier_score": 0.2232
+}

@@ -1,0 +1,524 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Turn-by-Turn Navigation — ApexRoute</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D84315',
+        'success': '#0D3B4C',
+        'warning': '#B45309',
+        'light-primary': '#002532',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0D3B4C',
+        'light-on-primary-container': '#7DA5B9',
+        'light-secondary': '#B12D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE5E2F',
+        'light-on-secondary-container': '#581200',
+        'light-tertiary': '#331C00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#4D300A',
+        'light-on-tertiary-container': '#C29769',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F2',
+        'light-on-background': '#1C1C18',
+        'light-surface': '#FCF9F2',
+        'light-surface-dim': '#DCDAD3',
+        'light-surface-bright': '#FCF9F2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EC',
+        'light-surface-container': '#F1EEE7',
+        'light-surface-container-high': '#EBE8E1',
+        'light-surface-container-highest': '#E5E2DB',
+        'light-on-surface': '#1C1C18',
+        'light-surface-variant': '#DDE3E8',
+        'light-on-surface-variant': '#41484C',
+        'light-outline': '#71787C',
+        'light-outline-variant': '#C1C7CC',
+        'light-inverse-surface': '#31312C',
+        'light-inverse-on-surface': '#F3F0E9',
+        'light-inverse-primary': '#A4CCE1',
+        'dark-primary': '#A4CCE1',
+        'dark-on-primary': '#033546',
+        'dark-primary-container': '#0D3B4C',
+        'dark-on-primary-container': '#7DA5B9',
+        'dark-secondary': '#FFB5A0',
+        'dark-on-secondary': '#601400',
+        'dark-secondary-container': '#BE3100',
+        'dark-on-secondary-container': '#FFDDD4',
+        'dark-tertiary': '#EDBE8C',
+        'dark-on-tertiary': '#462A05',
+        'dark-tertiary-container': '#4D300A',
+        'dark-on-tertiary-container': '#C29769',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131410',
+        'dark-on-background': '#E5E2DB',
+        'dark-surface': '#131410',
+        'dark-surface-dim': '#131410',
+        'dark-surface-bright': '#3A3935',
+        'dark-surface-container-lowest': '#0E0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2A2A26',
+        'dark-surface-container-highest': '#353530',
+        'dark-on-surface': '#E5E2DB',
+        'dark-surface-variant': '#41484C',
+        'dark-on-surface-variant': '#C1C7CC',
+        'dark-outline': '#8B9296',
+        'dark-outline-variant': '#41484C',
+        'dark-inverse-surface': '#E5E2DB',
+        'dark-inverse-on-surface': '#31312C',
+        'dark-inverse-primary': '#3C6376',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hanken Grotesk"', 'sans-serif'],
+        'headline': ['"Hanken Grotesk"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto bg-dark-surface flex flex-col border-x border-dark-outline-variant" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Maneuver Guidance Banner -->
+    <header class="bg-dark-surface-container-lowest border-b-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-3 flex flex-col gap-2 z-20">
+      <!-- Primary Next Turn Card -->
+      <div class="rounded bg-dark-primary text-dark-on-primary p-3.5 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-sm bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">turn_right</span>
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+          <span class="font-mono text-display-lg-mobile tabular-nums leading-none" data-design-text-token="display-lg-mobile">450 m</span>
+          <h1 class="font-headline text-headline-lg-mobile truncate" data-design-text-token="headline-lg-mobile">Mulholland Dr</h1>
+        </div>
+      </div>
+
+      <!-- Secondary "Then" + Lane Guidance Strip -->
+      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-body text-label-sm text-dark-on-surface-variant shrink-0" data-design-text-token="label-sm">Then</span>
+          <span class="material-symbols-outlined text-[18px] text-dark-primary shrink-0" aria-hidden="true">fork_left</span>
+          <span class="font-body text-label-md text-dark-on-surface truncate" data-design-text-token="label-md">1.2 km · Topanga Canyon</span>
+        </div>
+        <!-- 3-Lane Indicator -->
+        <div class="flex items-center gap-1 shrink-0" aria-label="Use right lane">
+          <span class="material-symbols-outlined text-[16px] text-dark-outline" aria-hidden="true">straight</span>
+          <span class="material-symbols-outlined text-[16px] text-dark-outline" aria-hidden="true">straight</span>
+          <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">turn_right</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Cockpit Map Viewport -->
+    <main class="relative flex-1 min-h-[340px] bg-dark-surface-container-low overflow-hidden">
+      <svg viewBox="0 0 390 380" class="w-full h-full block" aria-label="Live turn-by-turn navigation map">
+        <!-- Terrain Contours -->
+        <path d="M-20,70 Q110,40 210,105 T410,75" fill="none" class="stroke-dark-outline-variant opacity-40" stroke-width="1"></path>
+        <path d="M-20,160 Q130,130 240,195 T410,155" fill="none" class="stroke-dark-outline-variant opacity-40" stroke-width="1"></path>
+        <path d="M-20,270 Q120,240 230,295 T410,255" fill="none" class="stroke-dark-outline-variant opacity-30" stroke-width="1"></path>
+
+        <!-- Cross Roads -->
+        <path d="M45,0 L125,380 M280,0 L245,380" fill="none" class="stroke-dark-surface-container-highest" stroke-width="4"></path>
+        <path d="M0,135 L390,120 M0,265 L390,285" fill="none" class="stroke-dark-surface-container-highest" stroke-width="4"></path>
+
+        <!-- Active Route Base Path -->
+        <path d="M195,380 L195,245" fill="none" class="stroke-dark-primary" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <!-- Hazard 1: Dangerous Hairpin Curve (Error / Crimson) -->
+        <path d="M195,245 L195,210 C195,165 215,135 265,128" fill="none" class="stroke-dark-error" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <!-- Hazard 2: Heavy Traffic Segment (Secondary / Vermilion) -->
+        <path d="M265,128 L330,123" fill="none" class="stroke-dark-secondary" stroke-width="10" stroke-linecap="round"></path>
+
+        <!-- Hazard 3: Bad Road / Rough Tarmac (Tertiary / Amber Dashed) -->
+        <path d="M330,123 L390,118" fill="none" class="stroke-dark-tertiary" stroke-width="8" stroke-dasharray="6 5" stroke-linecap="round"></path>
+
+        <!-- Hazard Marker 1: Dangerous Curve + Callout -->
+        <g transform="translate(212, 162)">
+          <rect x="-12" y="-12" width="24" height="24" rx="4" class="fill-dark-error-container stroke-dark-error" stroke-width="1.5"></rect>
+          <polygon points="0,-6 6,5 -6,5" class="fill-dark-error"></polygon>
+          <rect x="-82" y="-11" width="64" height="22" rx="4" class="fill-dark-surface-container-lowest stroke-dark-error" stroke-width="1.5"></rect>
+          <text x="-50" y="4" text-anchor="middle" class="fill-dark-error font-mono text-mono-sm font-bold">220m</text>
+        </g>
+
+        <!-- Hazard Marker 2: Traffic Slowdown + Callout -->
+        <g transform="translate(282, 125)">
+          <rect x="-11" y="-11" width="22" height="22" rx="4" class="fill-dark-secondary-container stroke-dark-secondary" stroke-width="1.5"></rect>
+          <circle cx="0" cy="0" r="4" class="fill-dark-on-secondary-container"></circle>
+          <rect x="-32" y="-38" width="64" height="22" rx="4" class="fill-dark-surface-container-lowest stroke-dark-secondary" stroke-width="1.5"></rect>
+          <text x="0" y="-23" text-anchor="middle" class="fill-dark-secondary font-mono text-mono-sm font-bold">+4 min</text>
+        </g>
+
+        <!-- Hazard Marker 3: Bad Road + Callout -->
+        <g transform="translate(330, 123)">
+          <rect x="-11" y="-11" width="22" height="22" rx="4" class="fill-dark-tertiary-container stroke-dark-tertiary" stroke-width="1.5"></rect>
+          <rect x="-4" y="-2" width="8" height="4" rx="1" class="fill-dark-tertiary"></rect>
+          <rect x="-92" y="18" width="92" height="22" rx="4" class="fill-dark-surface-container-lowest stroke-dark-tertiary" stroke-width="1.5"></rect>
+          <text x="-46" y="33" text-anchor="middle" class="fill-dark-tertiary font-mono text-mono-sm font-bold">Rough 2.4k</text>
+        </g>
+
+        <!-- Rider / Vehicle Directional Chevron -->
+        <g transform="translate(195, 295)">
+          <circle cx="0" cy="0" r="22" class="fill-dark-primary opacity-20"></circle>
+          <circle cx="0" cy="0" r="14" class="fill-dark-surface-container-lowest stroke-dark-primary" stroke-width="2.5"></circle>
+          <polygon points="0,-8 6,6 0,3 -6,6" class="fill-dark-primary"></polygon>
+        </g>
+      </svg>
+
+      <!-- Top-Left Speedometer & Limit -->
+      <div class="absolute top-3 left-3 flex items-stretch gap-1.5 z-10">
+        <div class="rounded bg-dark-surface-container-lowest border-[1.5px] border-dark-outline-variant px-3 py-2 flex flex-col items-center justify-center">
+          <span class="font-mono text-display-lg-mobile text-dark-on-surface tabular-nums leading-none" data-design-text-token="display-lg-mobile">68</span>
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">km/h</span>
+        </div>
+        <div class="rounded bg-dark-surface-container-lowest border-[1.5px] border-dark-secondary px-2.5 py-2 flex flex-col items-center justify-center">
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">MAX</span>
+          <span class="font-mono text-mono-lg text-dark-secondary tabular-nums leading-tight" data-design-text-token="mono-lg">65</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Quick Cockpit Controls -->
+      <div class="absolute top-3 right-3 flex flex-col gap-2 z-10">
+        <button id="voice-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle voice guidance" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span id="voice-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">volume_up</span>
+        </button>
+        <button id="report-hazard-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Report road hazard" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container-low text-dark-secondary border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">warning</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Recenter map" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Left Active Vehicle Mode Pill -->
+      <div class="absolute bottom-3 left-3 rounded-sm bg-dark-surface-container-lowest border-[1.5px] border-dark-outline-variant px-2.5 py-1.5 flex items-center gap-1.5 z-10">
+        <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">two_wheeler</span>
+        <span class="font-body text-label-md text-dark-on-surface" data-design-text-token="label-md">2-Wheeler · Twisty</span>
+      </div>
+    </main>
+
+    <!-- Bottom Hazard Alerts, Telemetry & Action Bar -->
+    <footer class="bg-dark-surface-container-lowest border-t-[1.5px] border-dark-outline-variant px-page-margin pt-3 pb-4 flex flex-col gap-2.5 z-20">
+      <!-- Active Hazard Alert Banner -->
+      <div id="hazard-banner" role="alert" class="rounded bg-dark-error-container text-dark-on-error-container border-[1.5px] border-dark-error px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-state-change ease-state-change">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="hazard-icon-wrap" class="w-9 h-9 rounded-sm bg-dark-surface-container-lowest border border-dark-error text-dark-error flex items-center justify-center shrink-0">
+            <span id="hazard-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">turn_sharp_right</span>
+          </div>
+          <div class="min-w-0 flex flex-col">
+            <span id="hazard-title" class="font-body text-title-md leading-tight truncate" data-design-text-token="title-md">Sharp Hairpin Curve</span>
+            <span id="hazard-subtitle" class="font-body text-label-sm opacity-90 truncate" data-design-text-token="label-sm">Slow to 35 km/h · Steep banking</span>
+          </div>
+        </div>
+        <span id="hazard-distance" class="font-mono text-mono-md tabular-nums shrink-0 px-2 py-1 rounded-sm bg-dark-surface-container-lowest text-dark-error border border-dark-error" data-design-text-token="mono-md">220 m</span>
+      </div>
+
+      <!-- Interactive Upcoming Hazards Strip -->
+      <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Upcoming route hazards">
+        <button type="button" data-hazard="curve" aria-pressed="true" class="hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-error-container text-dark-on-error-container border-[1.5px] border-dark-error transition-colors duration-state-change ease-state-change">
+          <span class="w-2 h-2 rounded-full bg-dark-error shrink-0" aria-hidden="true"></span>
+          <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Curve · 220m</span>
+        </button>
+
+        <button type="button" data-hazard="traffic" aria-pressed="false" class="hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-surface-container-low text-dark-secondary border border-dark-outline-variant hover:border-dark-secondary transition-colors duration-state-change ease-state-change">
+          <span class="w-2 h-2 rounded-full bg-dark-secondary shrink-0" aria-hidden="true"></span>
+          <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Traffic · 1.1km</span>
+        </button>
+
+        <button type="button" data-hazard="road" aria-pressed="false" class="hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-surface-container-low text-dark-tertiary border border-dark-outline-variant hover:border-dark-tertiary transition-colors duration-state-change ease-state-change">
+          <span class="w-2 h-2 rounded-full bg-dark-tertiary shrink-0" aria-hidden="true"></span>
+          <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Rough · 2.4km</span>
+        </button>
+      </div>
+
+      <!-- 3-Column Live Telemetry -->
+      <div class="grid grid-cols-3 gap-2 rounded bg-dark-surface-container-low border border-dark-outline-variant p-2.5">
+        <div class="flex flex-col">
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Arrival</span>
+          <span class="font-mono text-mono-lg text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">10:43</span>
+        </div>
+        <div class="flex flex-col border-x border-dark-outline-variant px-2">
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Remaining</span>
+          <span class="font-mono text-mono-lg text-dark-primary tabular-nums" data-design-text-token="mono-lg">29 min</span>
+        </div>
+        <div class="flex flex-col pl-1">
+          <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Distance</span>
+          <span class="font-mono text-mono-lg text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">22.4 km</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Row -->
+      <div class="grid grid-cols-3 gap-2">
+        <a href="../fuel-stops/FuelStops.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2.5 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_gas_station</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Fuel</span>
+        </a>
+
+        <a id="routes-btn" href="../route-overview-titanium/RouteOverviewTitanium.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2.5 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">alt_route</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Routes</span>
+        </a>
+
+        <a id="end-btn" href="../route-overview-titanium/RouteOverviewTitanium.html" data-component-id="button-primary" data-component-type="button" data-component-variant="destructive" class="inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 py-2.5 rounded bg-dark-secondary-container text-dark-on-secondary-container border border-dark-secondary hover:opacity-90 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">End</span>
+        </a>
+      </div>
+    </footer>
+
+    <!-- Quick Report Hazard Sheet -->
+    <div id="report-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="report-sheet-title" class="absolute inset-0 bg-dark-background/80 z-30 flex items-end">
+      <div class="w-full bg-dark-surface-container-lowest border-t-[1.5px] border-dark-outline-variant rounded-t-lg px-page-margin pt-4 pb-6 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col">
+            <h2 id="report-sheet-title" class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Report Road Hazard</h2>
+            <span class="font-body text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Tap once to alert nearby riders</span>
+          </div>
+          <button id="close-report-sheet" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close hazard report sheet" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container-low text-dark-on-surface border-[1.5px] border-dark-outline-variant hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button type="button" data-report="curve" class="report-option w-full min-h-[56px] px-3.5 py-2.5 rounded bg-dark-error-container text-dark-on-error-container border-[1.5px] border-dark-error flex items-center justify-between gap-3 hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[24px] text-dark-error shrink-0" aria-hidden="true">turn_sharp_right</span>
+              <div class="flex flex-col items-start min-w-0">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Dangerous Curve</span>
+                <span class="font-body text-label-sm opacity-90" data-design-text-token="label-sm">Blind apex or sharp hairpin</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" data-report="traffic" class="report-option w-full min-h-[56px] px-3.5 py-2.5 rounded bg-dark-secondary-container text-dark-on-secondary-container border-[1.5px] border-dark-secondary flex items-center justify-between gap-3 hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[24px] text-dark-secondary shrink-0" aria-hidden="true">traffic</span>
+              <div class="flex flex-col items-start min-w-0">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Heavy Traffic</span>
+                <span class="font-body text-label-sm opacity-90" data-design-text-token="label-sm">Sudden queue or lane blockage</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" data-report="road" class="report-option w-full min-h-[56px] px-3.5 py-2.5 rounded bg-dark-tertiary-container text-dark-on-tertiary-container border-[1.5px] border-dark-tertiary flex items-center justify-between gap-3 hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-[24px] text-dark-tertiary shrink-0" aria-hidden="true">warning</span>
+              <div class="flex flex-col items-start min-w-0">
+                <span class="font-body text-label-lg" data-design-text-token="label-lg">Bad Road / Rough Tarmac</span>
+                <span class="font-body text-label-sm opacity-90" data-design-text-token="label-sm">Potholes, gravel, or wet oil</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var voiceBtn = document.getElementById('voice-toggle');
+      var voiceIcon = document.getElementById('voice-icon');
+      var muted = false;
+      if (voiceBtn && voiceIcon) {
+        voiceBtn.addEventListener('click', function () {
+          muted = !muted;
+          voiceIcon.textContent = muted ? 'volume_off' : 'volume_up';
+        });
+      }
+
+      var hazards = {
+        curve: {
+          icon: 'turn_sharp_right',
+          title: 'Sharp Hairpin Curve',
+          subtitle: 'Slow to 35 km/h · Steep banking',
+          distance: '220 m',
+          bannerClass: 'rounded bg-dark-error-container text-dark-on-error-container border-[1.5px] border-dark-error px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-state-change ease-state-change',
+          iconWrapClass: 'w-9 h-9 rounded-sm bg-dark-surface-container-lowest border border-dark-error text-dark-error flex items-center justify-center shrink-0',
+          distClass: 'font-mono text-mono-md tabular-nums shrink-0 px-2 py-1 rounded-sm bg-dark-surface-container-lowest text-dark-error border border-dark-error',
+          activePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-error-container text-dark-on-error-container border-[1.5px] border-dark-error transition-colors duration-state-change ease-state-change',
+          idlePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-surface-container-low text-dark-error border border-dark-outline-variant hover:border-dark-error transition-colors duration-state-change ease-state-change'
+        },
+        traffic: {
+          icon: 'traffic',
+          title: 'Heavy Traffic Slowdown',
+          subtitle: '+4 min delay · Expect braking ahead',
+          distance: '1.1 km',
+          bannerClass: 'rounded bg-dark-secondary-container text-dark-on-secondary-container border-[1.5px] border-dark-secondary px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-state-change ease-state-change',
+          iconWrapClass: 'w-9 h-9 rounded-sm bg-dark-surface-container-lowest border border-dark-secondary text-dark-secondary flex items-center justify-center shrink-0',
+          distClass: 'font-mono text-mono-md tabular-nums shrink-0 px-2 py-1 rounded-sm bg-dark-surface-container-lowest text-dark-secondary border border-dark-secondary',
+          activePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-secondary-container text-dark-on-secondary-container border-[1.5px] border-dark-secondary transition-colors duration-state-change ease-state-change',
+          idlePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-surface-container-low text-dark-secondary border border-dark-outline-variant hover:border-dark-secondary transition-colors duration-state-change ease-state-change'
+        },
+        road: {
+          icon: 'warning',
+          title: 'Bad Road · Rough Tarmac',
+          subtitle: 'Loose gravel & potholes · Keep steady',
+          distance: '2.4 km',
+          bannerClass: 'rounded bg-dark-tertiary-container text-dark-on-tertiary-container border-[1.5px] border-dark-tertiary px-3 py-2.5 flex items-center justify-between gap-2.5 transition-colors duration-state-change ease-state-change',
+          iconWrapClass: 'w-9 h-9 rounded-sm bg-dark-surface-container-lowest border border-dark-tertiary text-dark-tertiary flex items-center justify-center shrink-0',
+          distClass: 'font-mono text-mono-md tabular-nums shrink-0 px-2 py-1 rounded-sm bg-dark-surface-container-lowest text-dark-tertiary border border-dark-tertiary',
+          activePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-tertiary-container text-dark-on-tertiary-container border-[1.5px] border-dark-tertiary transition-colors duration-state-change ease-state-change',
+          idlePill: 'hazard-pill flex items-center justify-center gap-1.5 min-h-10 px-2 py-1.5 rounded-sm bg-dark-surface-container-low text-dark-tertiary border border-dark-outline-variant hover:border-dark-tertiary transition-colors duration-state-change ease-state-change'
+        }
+      };
+
+      var banner = document.getElementById('hazard-banner');
+      var iconWrap = document.getElementById('hazard-icon-wrap');
+      var iconEl = document.getElementById('hazard-icon');
+      var titleEl = document.getElementById('hazard-title');
+      var subtitleEl = document.getElementById('hazard-subtitle');
+      var distEl = document.getElementById('hazard-distance');
+      var pills = document.querySelectorAll('.hazard-pill');
+
+      function selectHazard(key, customSubtitle, customDistance) {
+        var cfg = hazards[key];
+        if (!cfg) return;
+
+        banner.className = cfg.bannerClass;
+        iconWrap.className = cfg.iconWrapClass;
+        iconEl.textContent = cfg.icon;
+        titleEl.textContent = cfg.title;
+        subtitleEl.textContent = customSubtitle || cfg.subtitle;
+        distEl.className = cfg.distClass;
+        distEl.textContent = customDistance || cfg.distance;
+
+        pills.forEach(function (p) {
+          var pKey = p.getAttribute('data-hazard');
+          var pCfg = hazards[pKey];
+          var isSelected = pKey === key;
+          p.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          p.className = isSelected ? pCfg.activePill : pCfg.idlePill;
+        });
+      }
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          selectHazard(pill.getAttribute('data-hazard'));
+        });
+      });
+
+      var reportBtn = document.getElementById('report-hazard-btn');
+      var reportSheet = document.getElementById('report-sheet');
+      var closeSheetBtn = document.getElementById('close-report-sheet');
+      var reportOptions = document.querySelectorAll('.report-option');
+
+      if (reportBtn && reportSheet) {
+        reportBtn.addEventListener('click', function () {
+          reportSheet.hidden = false;
+        });
+      }
+      if (closeSheetBtn && reportSheet) {
+        closeSheetBtn.addEventListener('click', function () {
+          reportSheet.hidden = true;
+        });
+      }
+      if (reportSheet) {
+        reportSheet.addEventListener('click', function (e) {
+          if (e.target === reportSheet) {
+            reportSheet.hidden = true;
+          }
+        });
+      }
+      reportOptions.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          var key = opt.getAttribute('data-report');
+          selectHazard(key, 'Reported at your location · Shared with riders', 'Now');
+          if (reportSheet) reportSheet.hidden = true;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

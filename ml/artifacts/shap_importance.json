@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "num__Hour_of_day",
+    "mean_abs_shap": 0.18836
+  },
+  {
+    "feature": "cat__Types_of_Junction_Crossing",
+    "mean_abs_shap": 0.11662
+  },
+  {
+    "feature": "cat__Day_of_week_Monday",
+    "mean_abs_shap": 0.07738
+  },
+  {
+    "feature": "cat__Types_of_Junction_Y Shape",
+    "mean_abs_shap": 0.06054
+  },
+  {
+    "feature": "cat__Weather_conditions_Normal",
+    "mean_abs_shap": 0.05946
+  },
+  {
+    "feature": "cat__Light_conditions_Darkness - lights lit",
+    "mean_abs_shap": 0.04516
+  },
+  {
+    "feature": "cat__Road_surface_conditions_Wet or damp",
+    "mean_abs_shap": 0.03995
+  },
+  {
+    "feature": "cat__Types_of_Junction_No junction",
+    "mean_abs_shap": 0.03953
+  },
+  {
+    "feature": "cat__Day_of_week_Sunday",
+    "mean_abs_shap": 0.03554
+  },
+  {
+    "feature": "cat__Day_of_week_Saturday",
+    "mean_abs_shap": 0.03041
+  },
+  {
+    "feature": "cat__Type_of_vehicle_Other",
+    "mean_abs_shap": 0.02757
+  },
+  {
+    "feature": "cat__Type_of_vehicle_Pick up upto 10Q",
+    "mean_abs_shap": 0.02668
+  },
+  {
+    "feature": "cat__Weather_conditions_Other",
+    "mean_abs_shap": 0.02579
+  },
+  {
+    "feature": "cat__Lanes_or_Medians_Two-way (divided with broken lines road marking)",
+    "mean_abs_shap": 0.02511
+  },
+  {
+    "feature": "cat__Type_of_vehicle_Lorry (41?100Q)",
+    "mean_abs_shap": 0.02435
+  }
+]
