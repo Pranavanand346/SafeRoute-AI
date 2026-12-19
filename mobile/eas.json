@@ -8,7 +8,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR_DEPLOYED_BACKEND_URL/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://saferoute-ai-backend-03md.onrender.com/api/v1"
       }
     }
   }

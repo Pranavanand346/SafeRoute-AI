@@ -98,7 +98,7 @@ export default function ActiveNavigationScreen() {
   }, [upcomingHazard, voiceEnabled]);
 
   const nextStep = route?.steps?.[0];
-  // Project GPS onto actual route polyline for remaining distance & OSRM-based duration
+  // Project GPS onto nearest point on OSRM polyline segment for smooth remaining distance & ETA
   const remainingMetrics = (() => {
     if (!route) return null;
     const totalKm = Number(route.distance_km || 0);
@@ -106,17 +106,30 @@ export default function ActiveNavigationScreen() {
     const poly: number[][] = route?.geometry?.coordinates || [];
     if (poly.length < 2 || totalKm <= 0) return { km: totalKm, min: totalMin };
 
-    let nearestIdx = 0;
+    let bestSegIdx = 0;
+    let bestT = 0;
     let minD = Infinity;
-    for (let i = 0; i < poly.length; i++) {
-      const d = haversineMeters(coords.lat, coords.lon, poly[i][1], poly[i][0]);
+    for (let i = 0; i < poly.length - 1; i++) {
+      const ax = poly[i][0], ay = poly[i][1];
+      const bx = poly[i + 1][0], by = poly[i + 1][1];
+      const dx = bx - ax, dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      const t = lenSq > 0 ? Math.max(0, Math.min(1, ((coords.lon - ax) * dx + (coords.lat - ay) * dy) / lenSq)) : 0;
+      const px = ax + t * dx, py = ay + t * dy;
+      const d = haversineMeters(coords.lat, coords.lon, py, px);
       if (d < minD) {
         minD = d;
-        nearestIdx = i;
+        bestSegIdx = i;
+        bestT = t;
       }
     }
-    let remM = 0;
-    for (let i = nearestIdx; i < poly.length - 1; i++) {
+    let remM = haversineMeters(
+      poly[bestSegIdx][1] + bestT * (poly[bestSegIdx + 1][1] - poly[bestSegIdx][1]),
+      poly[bestSegIdx][0] + bestT * (poly[bestSegIdx + 1][0] - poly[bestSegIdx][0]),
+      poly[bestSegIdx + 1][1],
+      poly[bestSegIdx + 1][0]
+    );
+    for (let i = bestSegIdx + 1; i < poly.length - 1; i++) {
       remM += haversineMeters(poly[i][1], poly[i][0], poly[i + 1][1], poly[i + 1][0]);
     }
     const remKm = Math.min(totalKm, Math.max(0.1, Number((remM / 1000).toFixed(2))));

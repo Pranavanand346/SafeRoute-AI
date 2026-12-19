@@ -9,7 +9,11 @@ from app.db.database import get_db
 from app.db.models import HazardReport, Journey, RoadSegment, User
 from app.schemas.schemas import JourneyStartRequest, RoutePlanRequest
 from app.services.risk_engine import assess_road_segment
-from app.services.route_matcher import _parse_linestring_wkt, match_route_to_segments
+from app.services.route_matcher import (
+    _parse_linestring_wkt,
+    match_route_to_segments,
+    point_to_polyline_min_dist_m,
+)
 from app.services.route_optimizer import compare_routes, score_route
 from app.services.routing_service import fetch_osrm_routes
 from app.services.weather_service import fetch_live_weather
@@ -103,20 +107,23 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
                     },
                 })
 
-        route_hazards = [
-            {
-                "id": h["id"],
-                "category": h["category"],
-                "latitude": h["latitude"],
-                "longitude": h["longitude"],
-                "severity": "HIGH" if h["status"] == "verified" else "MEDIUM",
-                "verification_status": h["status"],
-                "source": "community_report",
-                "reported_at": h["created_at"],
-            }
-            for h in all_hazards
-            if h["segment_id"] in matched_seg_ids
-        ]
+        route_hazards = []
+        for h in all_hazards:
+            if h["status"] in {"rejected", "resolved", "expired"}:
+                continue
+            dist_m = point_to_polyline_min_dist_m(h["latitude"], h["longitude"], coords)
+            if h["segment_id"] in matched_seg_ids or dist_m <= 75.0:
+                route_hazards.append({
+                    "id": h["id"],
+                    "category": h["category"],
+                    "latitude": h["latitude"],
+                    "longitude": h["longitude"],
+                    "severity": "HIGH" if h["status"] == "verified" else "MEDIUM",
+                    "verification_status": h["status"],
+                    "source": "community_report",
+                    "distance_from_route_m": dist_m,
+                    "reported_at": h["created_at"],
+                })
 
         scored = score_route(r, assessments)
         scored["matched_segment_count"] = match["matched_segment_count"]

@@ -1,7 +1,7 @@
-"""Ingest real OSM road segments for the Chennai-Chengalpattu-Tindivanam corridor."""
+"""Tile-based, idempotent OSM road-segment ingestion for Chennai–Chengalpattu corridor."""
 
 import asyncio
-import json
+import logging
 import sys
 from pathlib import Path
 
@@ -11,39 +11,65 @@ from app.db.database import Base, SessionLocal, engine
 from app.db.models import RoadSegment
 from app.services.osm_extractor import fetch_osm_segments
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Chennai – Tambaram – Chengalpattu corridor tiles (south, west, north, east)
+CORRIDOR_TILES = [
+    (12.66, 79.94, 12.76, 80.04),
+    (12.76, 79.98, 12.86, 80.10),
+    (12.86, 80.04, 12.96, 80.16),
+    (12.96, 80.10, 13.08, 80.24),
+]
+
+
+async def ingest_tile_with_retry(tile, retries: int = 3):
+    s, w, n, e = tile
+    for attempt in range(1, retries + 1):
+        try:
+            return await fetch_osm_segments(south=s, west=w, north=n, east=e, limit=150)
+        except Exception as exc:
+            logger.warning("Tile %s attempt %d failed: %s", tile, attempt, exc)
+            if attempt < retries:
+                await asyncio.sleep(2.0 * attempt)
+    return []
+
 
 async def main() -> None:
-    Base.metadata.create_all(bind=engine)
-    print("Fetching real OSM road segments for Chengalpattu / NH-32 corridor...")
-    segments = await fetch_osm_segments()
-    print(f"Fetched {len(segments)} real OSM ways.")
-
+    Base.metadata.create_all(bind=engine, checkfirst=True)
     db = SessionLocal()
-    inserted = 0
-    for seg in segments:
-        exists = db.query(RoadSegment).filter(RoadSegment.osm_way_id == seg["osm_way_id"]).first()
-        if exists:
-            continue
-        db.add(
-            RoadSegment(
-                osm_way_id=seg["osm_way_id"],
-                name=seg["name"],
-                highway_type=seg["highway_type"],
-                surface=seg["surface"],
-                lanes=seg["lanes"],
-                width_m=seg["width_m"],
-                is_bridge=seg["is_bridge"],
-                curvature_score=seg["curvature_score"],
-                geom=seg["geom_wkt"],
+    existing_ids = {r[0] for r in db.query(RoadSegment.osm_way_id).all() if r[0]}
+    total_inserted = 0
+
+    for tile in CORRIDOR_TILES:
+        logger.info("Ingesting OSM tile %s...", tile)
+        segments = await ingest_tile_with_retry(tile)
+        tile_inserted = 0
+        for seg in segments:
+            if seg["osm_way_id"] in existing_ids:
+                continue
+            db.add(
+                RoadSegment(
+                    osm_way_id=seg["osm_way_id"],
+                    name=seg["name"],
+                    highway_type=seg["highway_type"],
+                    surface=seg["surface"],
+                    lanes=seg["lanes"],
+                    width_m=seg["width_m"],
+                    is_bridge=seg["is_bridge"],
+                    curvature_score=seg["curvature_score"],
+                    geom=seg["geom_wkt"],
+                )
             )
-        )
-        inserted += 1
-    db.commit()
+            existing_ids.add(seg["osm_way_id"])
+            tile_inserted += 1
+        db.commit()
+        total_inserted += tile_inserted
+        logger.info("Tile %s: inserted %d new segments.", tile, tile_inserted)
+        await asyncio.sleep(1.5)  # Rate-limit courtesy pause
+
     db.close()
-    print(f"Inserted {inserted} new road segments into database.")
-    if segments:
-        sample = {k: v for k, v in segments[0].items() if k != "coords"}
-        print("Sample extracted segment:", json.dumps(sample, indent=2))
+    logger.info("Corridor ingestion complete. Total new segments inserted: %d", total_inserted)
 
 
 if __name__ == "__main__":

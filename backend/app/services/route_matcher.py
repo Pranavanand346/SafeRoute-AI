@@ -81,3 +81,20 @@ def find_nearest_segment(
                 best_dist = d
                 best_id = seg["id"]
     return best_id if best_dist <= max_dist_m else None
+
+
+def point_to_polyline_min_dist_m(
+    lat: float,
+    lon: float,
+    route_coords_lonlat: List[List[float]],
+) -> float:
+    """Return minimum distance in metres from (lat, lon) to the OSRM route polyline."""
+    if not route_coords_lonlat:
+        return float("inf")
+    step = 3 if len(route_coords_lonlat) > 30 else 1
+    best = float("inf")
+    for pt in route_coords_lonlat[::step]:
+        d = _haversine_m(lat, lon, pt[1], pt[0])
+        if d < best:
+            best = d
+    return round(best, 1)
