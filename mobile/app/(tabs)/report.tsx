@@ -11,17 +11,16 @@ import {
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { BrandColors, Elevation, Radii, Spacing, Typography } from '../../constants/theme';
+import { BrandColors, Fonts, Typography } from '../../constants/theme';
 import { api, getOfflineCache, setOfflineCache } from '../../services/api';
 import { MapLibreView } from '../../components/MapLibreView';
-import { Button } from '../../components/ui/Button';
 
 const CATEGORIES = [
   { id: 'pothole', label: 'Pothole' },
-  { id: 'waterlogging', label: 'Water\nlogging' },
-  { id: 'road_damage', label: 'Road\ndamage' },
+  { id: 'waterlogging', label: 'Water logging' },
+  { id: 'road_damage', label: 'Road damage' },
   { id: 'accident', label: 'Accident' },
-  { id: 'poor_lighting', label: 'Poor\nlighting' },
+  { id: 'poor_lighting', label: 'Poor lighting' },
   { id: 'road_obstruction', label: 'Obstruction' },
   { id: 'fallen_tree', label: 'Fallen tree' },
   { id: 'other', label: 'Other' },
@@ -110,173 +109,138 @@ export default function ReportHazardScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.mapPreview}>
-        <MapLibreView centerLat={coords.lat} centerLon={coords.lon} />
-        <View style={styles.centerPin}>
-          <View style={styles.pinHead} />
-          <View style={styles.pinTip} />
-        </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.tag}>NEW REPORT</Text>
       </View>
 
-      <ScrollView style={[styles.sheet, Elevation.floating]} contentContainerStyle={styles.sheetContent}>
-        <Text style={styles.addrTitle}>Selected Location</Text>
+      <View style={styles.mapBox}>
+        <MapLibreView centerLat={coords.lat} centerLon={coords.lon} />
+      </View>
+
+      <View style={styles.addrBox}>
+        <Text style={styles.addrTitle}>SELECTED LOCATION</Text>
         <Text style={styles.addrSub}>
           {coords.lat.toFixed(5)}, {coords.lon.toFixed(5)}
-          {accuracyM ? ` · accurate to ${accuracyM} m` : ''}
+          {accuracyM ? ` / ACCURATE TO ${accuracyM} M` : ''}
         </Text>
+      </View>
 
-        <View style={styles.photoBtns}>
-          <TouchableOpacity style={[styles.photoBox, styles.cameraBox]} onPress={() => pickPhoto(true)}>
-            <Text style={styles.cameraTxt}>+ Camera</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.photoBox} onPress={() => pickPhoto(false)}>
-            <Text style={styles.galleryTxt}>+ Gallery</Text>
-          </TouchableOpacity>
+      <View style={styles.photoRow}>
+        <TouchableOpacity style={[styles.photoBtn, styles.camBtn]} onPress={() => pickPhoto(true)}>
+          <Text style={styles.photoTxt}>+ Camera</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.photoBtn} onPress={() => pickPhoto(false)}>
+          <Text style={styles.photoTxt}>+ Gallery</Text>
+        </TouchableOpacity>
+      </View>
+
+      {photos.length > 0 && (
+        <View style={styles.thumbRow}>
+          {photos.map((uri, i) => (
+            <Image key={i} source={{ uri }} style={styles.thumb} />
+          ))}
         </View>
+      )}
 
-        {photos.length > 0 && (
-          <View style={styles.thumbRow}>
-            {photos.map((uri, i) => (
-              <Image key={i} source={{ uri }} style={styles.thumb} />
-            ))}
-          </View>
-        )}
+      <Text style={styles.secLabel}>01 / HAZARD TYPE</Text>
+      <View style={styles.catGrid}>
+        {CATEGORIES.map((c) => {
+          const active = category === c.id;
+          return (
+            <TouchableOpacity
+              key={c.id}
+              style={[styles.catTile, active && styles.catTileActive]}
+              onPress={() => setCategory(c.id)}
+            >
+              <Text style={[styles.catTxt, active && styles.catTxtActive]}>{c.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
-        <Text style={styles.secLabel}>Hazard type</Text>
-        <View style={styles.catGrid}>
-          {CATEGORIES.map((c) => {
-            const active = category === c.id;
-            return (
-              <TouchableOpacity
-                key={c.id}
-                style={[styles.catTile, active && styles.catTileActive]}
-                onPress={() => setCategory(c.id)}
-              >
-                <Text style={[styles.catTxt, active && styles.catTxtActive]}>{c.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+      <Text style={styles.secLabel}>02 / SEVERITY</Text>
+      <View style={styles.sevRow}>
+        {(['LOW', 'MEDIUM', 'HIGH'] as const).map((s) => {
+          const active = severity === s;
+          return (
+            <TouchableOpacity
+              key={s}
+              style={[styles.sevBtn, active && { backgroundColor: BrandColors.primary }]}
+              onPress={() => setSeverity(s)}
+            >
+              <Text style={styles.sevTxt}>{s.charAt(0) + s.slice(1).toLowerCase()}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
-        <Text style={styles.secLabel}>Severity</Text>
-        <View style={styles.sevTrack}>
-          {(['LOW', 'MEDIUM', 'HIGH'] as const).map((s) => {
-            const active = severity === s;
-            return (
-              <TouchableOpacity
-                key={s}
-                style={[
-                  styles.sevBtn,
-                  active && {
-                    backgroundColor:
-                      s === 'HIGH' ? BrandColors.danger : s === 'MEDIUM' ? BrandColors.accent : BrandColors.primary,
-                  },
-                ]}
-                onPress={() => setSeverity(s)}
-              >
-                <Text style={[styles.sevTxt, active && { color: '#FFFFFF' }]}>
-                  {s.charAt(0) + s.slice(1).toLowerCase()}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <Button
-          label="Submit report"
-          variant="primary"
-          loading={submitting}
-          onPress={handleSubmit}
-          style={styles.submitBtn}
-        />
-      </ScrollView>
-    </View>
+      <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit} disabled={submitting}>
+        <Text style={styles.submitTxt}>{submitting ? 'SUBMITTING...' : 'SUBMIT REPORT →'}</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BrandColors.background },
-  mapPreview: { height: '26%', position: 'relative' },
-  centerPin: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    marginLeft: -12,
-    marginTop: -28,
-    alignItems: 'center',
-  },
-  pinHead: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: BrandColors.primary,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  pinTip: {
-    width: 4,
-    height: 8,
-    backgroundColor: BrandColors.primary,
-    marginTop: -2,
-  },
-  sheet: {
-    flex: 1,
-    backgroundColor: BrandColors.surfaceElevated,
-    borderTopLeftRadius: Radii.lg,
-    borderTopRightRadius: Radii.lg,
-    marginTop: -16,
-  },
-  sheetContent: { padding: Spacing.lg, paddingBottom: 32 },
-  addrTitle: { ...Typography.h2 },
-  addrSub: { ...Typography.caption, ...Typography.tabular, marginTop: 2, marginBottom: Spacing.md },
-  photoBtns: { flexDirection: 'row', gap: 12, marginBottom: Spacing.md },
-  photoBox: {
-    flex: 1,
-    height: 76,
-    borderRadius: Radii.md,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
-    backgroundColor: '#F8FAFC',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  cameraBox: { borderColor: BrandColors.primary, backgroundColor: '#F0F9FA' },
-  cameraTxt: { color: BrandColors.primary, fontWeight: '700', fontSize: 13 },
-  galleryTxt: { color: BrandColors.secondary, fontWeight: '700', fontSize: 13 },
-  thumbRow: { flexDirection: 'row', gap: 8, marginBottom: Spacing.md },
-  thumb: { width: 52, height: 52, borderRadius: Radii.sm },
-  secLabel: { fontSize: 14, fontWeight: '700', color: BrandColors.ink, marginBottom: 10, marginTop: 6 },
-  catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: Spacing.md },
-  catTile: {
-    width: '23%',
-    minHeight: 54,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 4,
-  },
-  catTileActive: { backgroundColor: '#102026', borderColor: '#102026' },
-  catTxt: { fontSize: 11, fontWeight: '600', color: BrandColors.ink, textAlign: 'center' },
-  catTxtActive: { color: '#FFFFFF' },
-  sevTrack: {
+  content: { paddingTop: 42, paddingBottom: 24 },
+  topRow: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
-    borderRadius: Radii.md,
-    padding: 4,
-    marginBottom: Spacing.lg,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
   },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  tag: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  mapBox: { height: 180, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  addrBox: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  addrTitle: { fontFamily: Fonts.display, fontSize: 22, color: BrandColors.ink },
+  addrSub: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 2, ...Typography.tabular },
+  photoRow: { flexDirection: 'row', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  photoBtn: { flex: 1, minHeight: 52, justifyContent: 'center', alignItems: 'center' },
+  camBtn: { backgroundColor: BrandColors.accent, borderRightWidth: 1.5, borderColor: BrandColors.ink },
+  photoTxt: { fontFamily: Fonts.bodyBold, fontSize: 14, color: BrandColors.ink },
+  thumbRow: { flexDirection: 'row', gap: 8, padding: 12, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  thumb: { width: 52, height: 52, borderWidth: 1, borderColor: BrandColors.ink },
+  secLabel: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, paddingHorizontal: 16, paddingVertical: 10 },
+  catGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1.5, borderColor: BrandColors.ink },
+  catTile: {
+    width: '25%',
+    minHeight: 54,
+    borderRightWidth: 1.5,
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 4,
+  },
+  catTileActive: { backgroundColor: BrandColors.ink },
+  catTxt: { fontFamily: Fonts.bodyBold, fontSize: 12, color: BrandColors.ink, textAlign: 'center' },
+  catTxtActive: { color: BrandColors.background },
+  sevRow: { flexDirection: 'row', borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
   sevBtn: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: Radii.sm,
+    minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
+    borderRightWidth: 1.5,
+    borderColor: BrandColors.ink,
   },
-  sevTxt: { fontSize: 13, fontWeight: '700', color: BrandColors.ink },
-  submitBtn: { borderRadius: Radii.md },
+  sevTxt: { fontFamily: Fonts.bodyBold, fontSize: 14, color: BrandColors.ink },
+  submitBtn: {
+    minHeight: 56,
+    backgroundColor: BrandColors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 16,
+    borderTopWidth: 1.5,
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
+  },
+  submitTxt: { fontFamily: Fonts.display, fontSize: 22, color: BrandColors.ink },
 });

@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BrandColors, Radii, Spacing, Typography } from '../constants/theme';
+import { BrandColors, Fonts } from '../constants/theme';
 import { api } from '../services/api';
-import { Card } from '../components/ui/Card';
-import { ErrorState, LoadingState } from '../components/ui/StatusState';
 
 export default function MyReportsScreen() {
   const router = useRouter();
@@ -13,40 +11,31 @@ export default function MyReportsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = () => {
-    setLoading(true);
-    setError(null);
-    api
-      .getMyReports()
-      .then(setReports)
-      .catch((e) => setError(e.message || 'Sign in to view your reports.'))
-      .finally(() => setLoading(false));
+    setLoading(true); setError(null);
+    api.getMyReports().then(setReports).catch((e) => setError(e.message || 'Sign in to view reports.')).finally(() => setLoading(false));
   };
 
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => { load(); }, []);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Text style={styles.title}>My Reports</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>MY REPORTS</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.back}>Back</Text>
+          <Text style={styles.back}>BACK →</Text>
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <LoadingState message="Loading your reports..." />
+        <View style={styles.row}><Text style={styles.meta}>LOADING...</Text></View>
       ) : error ? (
-        <ErrorState message={error} onRetry={load} />
+        <View style={styles.row}><Text style={styles.meta}>{error.toUpperCase()}</Text></View>
       ) : reports.length === 0 ? (
-        <Card>
-          <Text style={styles.empty}>You have not submitted any hazard reports yet.</Text>
-        </Card>
+        <View style={styles.row}><Text style={styles.meta}>NO REPORTS SUBMITTED YET.</Text></View>
       ) : (
         reports.map((r) => (
-          <Card key={r.id} style={styles.card}>
-            <View style={styles.row}>
+          <View key={r.id} style={styles.row}>
+            <View style={styles.between}>
               <Text style={styles.cat}>{r.category.replace('_', ' ').toUpperCase()}</Text>
               <Text style={styles.status}>{r.status.toUpperCase()}</Text>
             </View>
@@ -60,7 +49,7 @@ export default function MyReportsScreen() {
                 ))}
               </View>
             )}
-          </Card>
+          </View>
         ))
       )}
     </ScrollView>
@@ -69,16 +58,15 @@ export default function MyReportsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BrandColors.background },
-  content: { padding: Spacing.lg, paddingTop: 56, gap: Spacing.md },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { ...Typography.h1 },
-  back: { fontSize: 14, fontWeight: '700', color: BrandColors.primary },
-  empty: { ...Typography.body, color: BrandColors.secondary },
-  card: { gap: 6 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  cat: { fontSize: 13, fontWeight: '800', color: BrandColors.ink },
-  status: { fontSize: 11, fontWeight: '800', color: BrandColors.primary },
-  meta: { ...Typography.caption },
-  photoRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  thumb: { width: 64, height: 64, borderRadius: Radii.sm },
+  content: { paddingTop: 42 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  brand: { fontFamily: Fonts.display, fontSize: 20, color: BrandColors.ink },
+  back: { fontFamily: Fonts.mono, fontSize: 12, color: BrandColors.primary },
+  row: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  between: { flexDirection: 'row', justifyContent: 'space-between' },
+  cat: { fontFamily: Fonts.display, fontSize: 20, color: BrandColors.ink },
+  status: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.primary },
+  meta: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 4 },
+  photoRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  thumb: { width: 64, height: 64, borderWidth: 1.5, borderColor: BrandColors.ink },
 });

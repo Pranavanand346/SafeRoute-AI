@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { BrandColors, Elevation, Radii, Spacing, Typography } from '../constants/theme';
+import { BrandColors, Fonts, Typography } from '../constants/theme';
 import { useNavigationState } from '../context/NavigationContext';
 import { api } from '../services/api';
 import { speakSafetyAlert } from '../services/alerts';
@@ -14,9 +14,9 @@ export default function ActiveNavigationScreen() {
   const {
     voiceEnabled,
     plannedRoutes,
+    trafficContext,
     selectedRouteIndex,
     origin,
-    destination,
     activeJourneyId,
     setActiveJourneyId,
     hazardLeadMeters,
@@ -28,9 +28,23 @@ export default function ActiveNavigationScreen() {
     lon: origin?.lon ?? 79.9836,
   });
   const [heading, setHeading] = useState<number | null>(0);
+  const [simulating, setSimulating] = useState(false);
   const [dismissedIds, setDismissedIds] = useState<Record<number, boolean>>({});
   const announcedIds = useRef<Record<number, boolean>>({});
   const watchRef = useRef<Location.LocationSubscription | null>(null);
+
+  useEffect(() => {
+    if (!simulating) return;
+    const poly: number[][] = route?.geometry?.coordinates || [];
+    if (poly.length < 2) return;
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx = Math.min(idx + 2, poly.length - 1);
+      setCoords({ lat: poly[idx][1], lon: poly[idx][0] });
+      if (idx >= poly.length - 1) setSimulating(false);
+    }, 1200);
+    return () => clearInterval(timer);
+  }, [simulating, route]);
 
   useEffect(() => {
     let mounted = true;
@@ -125,178 +139,181 @@ export default function ActiveNavigationScreen() {
 
   return (
     <View style={styles.container}>
-      <MapLibreView
-        centerLat={coords.lat}
-        centerLon={coords.lon}
-        heading={heading}
-        isNavigating
-        routeGeoJson={route?.geometry}
-        segmentsGeoJson={route?.matched_segments_geojson}
-        hazards={hazards}
-      />
-
-      <View style={[styles.topTurnCard, Elevation.floating]}>
-        <Text style={styles.turnDist}>{nextStep ? `${nextStep.distance_m} m` : 'On route'}</Text>
-        <Text style={styles.turnInstr}>
-          {nextStep ? nextStep.instruction : 'Follow SafeRoute corridor'}
-        </Text>
+      <View style={styles.topTurn}>
+        <View style={styles.turnLeft}>
+          <Text style={styles.turnDist}>{nextStep ? `${nextStep.distance_m} M` : '--'}</Text>
+        </View>
+        <View style={styles.turnRight}>
+          <Text style={styles.turnLabel}>NEXT TURN</Text>
+          <Text style={styles.turnInstr}>
+            {nextStep ? nextStep.instruction : 'Follow SafeRoute corridor'}
+          </Text>
+        </View>
       </View>
 
-      <View style={styles.legendPills}>
-        <View style={styles.pill}><Text style={[styles.pillTxt, { color: '#1D63D6' }]}>● Clear</Text></View>
-        <View style={styles.pill}><Text style={[styles.pillTxt, { color: '#E59500' }]}>● Slow</Text></View>
-        <View style={styles.pill}><Text style={[styles.pillTxt, { color: '#C62828' }]}>● Heavy</Text></View>
+      <View style={styles.mapWrap}>
+        <MapLibreView
+          centerLat={coords.lat}
+          centerLon={coords.lon}
+          heading={heading}
+          isNavigating
+          routeGeoJson={route?.geometry}
+          segmentsGeoJson={route?.matched_segments_geojson}
+          trafficGeoJson={trafficContext?.traffic_geojson}
+          hazards={hazards}
+        />
       </View>
 
       {upcomingHazard && (
-        <View style={[styles.hazardCard, Elevation.floating]}>
-          <View style={styles.hazardBanner}>
-            <Text style={styles.bannerLeft}>HAZARD AHEAD</Text>
-            <Text style={styles.bannerRight}>Verified</Text>
+        <View style={styles.hazardBox}>
+          <View style={styles.hazardHeader}>
+            <Text style={styles.hazardHeaderTxt}>HAZARD AHEAD</Text>
+            <Text style={styles.hazardHeaderTxt}>VERIFIED</Text>
           </View>
-          <View style={styles.hazardBody}>
-            <View style={styles.hazardTop}>
-              <View>
-                <Text style={styles.hazardCat}>{upcomingHazard.category.replace('_', ' ')}</Text>
-                <Text style={styles.hazardMeta}>{upcomingHazard.severity || 'Medium'} severity</Text>
-              </View>
-              <Text style={styles.hazardDist}>{upcomingHazard.distance_m} m</Text>
+          <View style={styles.hazardMain}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.hazardCat}>{upcomingHazard.category.replace('_', ' ').toUpperCase()}</Text>
+              <Text style={styles.hazardMeta}>{(upcomingHazard.severity || 'MEDIUM').toUpperCase()} SEVERITY</Text>
             </View>
-            <View style={styles.btnRow}>
-              <TouchableOpacity
-                style={styles.stillBtn}
-                onPress={() => {
-                  api.confirmReport(upcomingHazard.id).catch(() => {});
-                  setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
-                }}
-              >
-                <Text style={styles.stillTxt}>Still there</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.notBtn}
-                onPress={() => {
-                  api.dismissReport(upcomingHazard.id).catch(() => {});
-                  setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
-                }}
-              >
-                <Text style={styles.notTxt}>Not there</Text>
-              </TouchableOpacity>
+            <View style={styles.hazardDistBox}>
+              <Text style={styles.hazardDist}>{upcomingHazard.distance_m} M</Text>
             </View>
+          </View>
+          <View style={styles.btnRow}>
+            <TouchableOpacity
+              style={styles.stillBtn}
+              onPress={() => {
+                api.confirmReport(upcomingHazard.id).catch(() => {});
+                setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
+              }}
+            >
+              <Text style={styles.btnTxt}>Still there</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.notBtn}
+              onPress={() => {
+                api.dismissReport(upcomingHazard.id).catch(() => {});
+                setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
+              }}
+            >
+              <Text style={styles.btnTxt}>Not there</Text>
+            </TouchableOpacity>
           </View>
         </View>
       )}
 
-      <View style={[styles.bottomBar, Elevation.floating]}>
+      <View style={styles.bottomBar}>
         <View>
           <Text style={styles.etaBig}>
-            {remainingMetrics ? `${remainingMetrics.min} min` : 'Active'}
+            {remainingMetrics ? `${remainingMetrics.min} MIN` : 'ACTIVE'}
           </Text>
           <Text style={styles.etaSub}>
-            {remainingMetrics ? `${remainingMetrics.km} km` : 'Route'}
+            {remainingMetrics ? `${remainingMetrics.km} KM` : 'ROUTE'} •{' '}
+            {simulating
+              ? 'SIMULATION'
+              : route?.traffic_aware
+              ? 'LIVE TRAFFIC'
+              : 'ESTIMATE WITHOUT TRAFFIC'}
           </Text>
+          {hazards.length === 0 && (
+            <Text style={styles.etaSub}>NO VERIFIED HAZARDS ON THIS ROUTE</Text>
+          )}
         </View>
-        <TouchableOpacity style={styles.endBtn} onPress={handleEnd}>
-          <Text style={styles.endTxt}>End</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity
+            style={styles.endBtn}
+            onPress={() => setSimulating((s) => !s)}
+          >
+            <Text style={styles.endTxt}>{simulating ? 'Stop sim' : 'Simulate'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.endBtn} onPress={handleEnd}>
+            <Text style={styles.endTxt}>End trip</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.background },
-  topTurnCard: {
-    position: 'absolute',
-    top: 46,
-    left: Spacing.md,
-    right: Spacing.md,
-    backgroundColor: '#102026',
-    borderRadius: Radii.md,
-    padding: Spacing.md,
-  },
-  turnDist: { color: '#FFFFFF', fontSize: 26, fontWeight: '800', ...Typography.tabular },
-  turnInstr: { color: '#CBD5E1', fontSize: 14, marginTop: 2 },
-  legendPills: {
-    position: 'absolute',
-    top: 138,
-    left: Spacing.md,
+  container: { flex: 1, backgroundColor: BrandColors.background, paddingTop: 40 },
+  topTurn: {
     flexDirection: 'row',
-    gap: 8,
+    borderTopWidth: 1.5,
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
+    backgroundColor: BrandColors.background,
   },
-  pill: {
-    backgroundColor: BrandColors.surfaceElevated,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
+  turnLeft: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRightWidth: 1.5,
+    borderColor: BrandColors.ink,
+    justifyContent: 'center',
   },
-  pillTxt: { fontSize: 11, fontWeight: '700' },
-  hazardCard: {
-    position: 'absolute',
-    bottom: 104,
-    left: Spacing.md,
-    right: Spacing.md,
-    backgroundColor: BrandColors.surfaceElevated,
-    borderRadius: Radii.md,
-    overflow: 'hidden',
+  turnDist: { fontFamily: Fonts.display, fontSize: 34, color: BrandColors.ink, ...Typography.tabular },
+  turnRight: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, justifyContent: 'center' },
+  turnLabel: { fontFamily: Fonts.mono, fontSize: 10, color: BrandColors.ink },
+  turnInstr: { fontFamily: Fonts.bodyBold, fontSize: 15, color: BrandColors.ink, marginTop: 2 },
+  mapWrap: { flex: 1 },
+  hazardBox: {
+    borderTopWidth: 1.5,
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
+    backgroundColor: BrandColors.background,
   },
-  hazardBanner: {
-    backgroundColor: BrandColors.accent,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 8,
+  hazardHeader: {
+    backgroundColor: BrandColors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    borderBottomWidth: 1.5,
+    borderColor: BrandColors.ink,
   },
-  bannerLeft: { fontSize: 11, fontWeight: '800', color: BrandColors.ink },
-  bannerRight: { fontSize: 11, fontWeight: '700', color: BrandColors.ink },
-  hazardBody: { padding: Spacing.md },
-  hazardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  hazardCat: { fontSize: 18, fontWeight: '800', color: BrandColors.ink, textTransform: 'capitalize' },
-  hazardMeta: { fontSize: 13, color: BrandColors.secondary, marginTop: 2 },
-  hazardDist: { fontSize: 24, fontWeight: '800', color: BrandColors.ink, ...Typography.tabular },
-  btnRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
+  hazardHeaderTxt: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  hazardMain: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12 },
+  hazardCat: { fontFamily: Fonts.display, fontSize: 24, color: BrandColors.ink },
+  hazardMeta: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 2 },
+  hazardDistBox: { borderLeftWidth: 1.5, borderColor: BrandColors.ink, paddingLeft: 16 },
+  hazardDist: { fontFamily: Fonts.display, fontSize: 32, color: BrandColors.primary, ...Typography.tabular },
+  btnRow: { flexDirection: 'row', borderTopWidth: 1.5, borderColor: BrandColors.ink },
   stillBtn: {
     flex: 1,
     minHeight: 48,
     backgroundColor: BrandColors.primary,
-    borderRadius: Radii.md,
     justifyContent: 'center',
     alignItems: 'center',
+    borderRightWidth: 1.5,
+    borderColor: BrandColors.ink,
   },
-  stillTxt: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   notBtn: {
     flex: 1,
     minHeight: 48,
-    backgroundColor: BrandColors.surface,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
+    backgroundColor: BrandColors.accent,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  notTxt: { color: BrandColors.ink, fontWeight: '700', fontSize: 14 },
+  btnTxt: { fontFamily: Fonts.bodyBold, fontSize: 14, color: BrandColors.ink },
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: BrandColors.surfaceElevated,
-    borderTopLeftRadius: Radii.lg,
-    borderTopRightRadius: Radii.lg,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.md,
+    borderTopWidth: 1.5,
+    borderColor: BrandColors.ink,
+    backgroundColor: BrandColors.background,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  etaBig: { fontSize: 22, fontWeight: '800', color: BrandColors.primary, ...Typography.tabular },
-  etaSub: { fontSize: 13, color: BrandColors.secondary, ...Typography.tabular },
+  etaBig: { fontFamily: Fonts.display, fontSize: 26, color: BrandColors.ink, ...Typography.tabular },
+  etaSub: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, ...Typography.tabular },
   endBtn: {
-    backgroundColor: BrandColors.danger,
-    paddingHorizontal: 26,
     minHeight: 48,
-    borderRadius: Radii.md,
+    paddingHorizontal: 22,
+    borderWidth: 1.5,
+    borderColor: BrandColors.ink,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  endTxt: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
+  endTxt: { fontFamily: Fonts.bodyBold, fontSize: 14, color: BrandColors.ink },
 });

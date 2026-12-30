@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BrandColors, Card3DShadow, Radii, Spacing } from '../../constants/theme';
+import { BrandColors, Fonts } from '../../constants/theme';
 import { api, clearToken } from '../../services/api';
 
 export default function ProfileScreen() {
@@ -21,64 +21,43 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Profile & Vehicles</Text>
-      <View style={[styles.card, Card3DShadow]}>
-        <Text style={styles.name}>{user ? user.full_name : 'Guest Mode'}</Text>
-        <Text style={styles.email}>{user ? `${user.email} (${user.role})` : 'Sign in to sync vehicles & reports'}</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.tag}>PROFILE</Text>
       </View>
 
-      <Text style={styles.section}>SAVED VEHICLES</Text>
-      {vehicles.length === 0 ? (
-        <Text style={styles.empty}>No saved vehicles.</Text>
-      ) : (
-        vehicles.map((v) => (
-          <View key={v.id} style={[styles.vCard, Card3DShadow]}>
-            <Text style={styles.vLabel}>{v.label}</Text>
-            <Text style={styles.vCat}>{v.category.replace('_', ' ')}</Text>
-          </View>
-        ))
-      )}
+      <View style={styles.row}>
+        <Text style={styles.name}>{user ? user.full_name.toUpperCase() : 'GUEST MODE'}</Text>
+        <Text style={styles.meta}>{user ? `${user.email} / ${user.role.toUpperCase()}` : 'SIGN IN TO SYNC'}</Text>
+      </View>
 
-      <TouchableOpacity style={[styles.logoutBtn, Card3DShadow]} onPress={handleLogout}>
-        <Text style={styles.logoutText}>{user ? 'Sign Out' : 'Go to Sign In'}</Text>
+      <View style={styles.row}>
+        <Text style={styles.tag}>SAVED VEHICLES ({vehicles.length})</Text>
+      </View>
+      {vehicles.map((v) => (
+        <View key={v.id} style={styles.vRow}>
+          <Text style={styles.vLabel}>{v.label}</Text>
+          <Text style={styles.tag}>{v.category.replace('_', ' ').toUpperCase()}</Text>
+        </View>
+      ))}
+
+      <TouchableOpacity style={styles.cta} onPress={handleLogout}>
+        <Text style={styles.ctaTxt}>{user ? 'SIGN OUT →' : 'SIGN IN →'}</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.midnightTeal, padding: Spacing.lg, paddingTop: 56 },
-  title: { fontSize: 26, fontWeight: '900', color: BrandColors.textLight, marginBottom: Spacing.lg },
-  card: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    marginBottom: Spacing.lg,
-  },
-  name: { color: BrandColors.electricLime, fontSize: 18, fontWeight: '900' },
-  email: { color: BrandColors.icyBlue, fontSize: 13, marginTop: 4 },
-  section: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: BrandColors.brightCyan, marginBottom: Spacing.sm },
-  empty: { color: BrandColors.textMuted, fontSize: 13 },
-  vCard: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    marginBottom: Spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  vLabel: { fontWeight: '700', color: BrandColors.textLight },
-  vCat: { color: BrandColors.icyBlue, textTransform: 'capitalize' },
-  logoutBtn: {
-    backgroundColor: BrandColors.electricLime,
-    padding: Spacing.md,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    marginTop: Spacing.xl,
-  },
-  logoutText: { color: BrandColors.midnightTeal, fontWeight: '900' },
+  container: { flex: 1, backgroundColor: BrandColors.background, paddingTop: 42 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  tag: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  row: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  name: { fontFamily: Fonts.display, fontSize: 26, color: BrandColors.ink },
+  meta: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 4 },
+  vRow: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink, flexDirection: 'row', justifyContent: 'space-between' },
+  vLabel: { fontFamily: Fonts.bodyBold, fontSize: 14, color: BrandColors.ink },
+  cta: { minHeight: 54, backgroundColor: BrandColors.primary, justifyContent: 'center', alignItems: 'center', marginTop: 24, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  ctaTxt: { fontFamily: Fonts.display, fontSize: 20, color: BrandColors.ink },
 });

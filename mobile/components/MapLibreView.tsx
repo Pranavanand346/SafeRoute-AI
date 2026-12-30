@@ -22,6 +22,7 @@ interface MapLibreViewProps {
   recenterTrigger?: number;
   routeGeoJson?: any;
   segmentsGeoJson?: any;
+  trafficGeoJson?: any;
   hazards?: HazardItem[];
   onSelectHazard?: (hazard: HazardItem) => void;
 }
@@ -35,6 +36,7 @@ export function MapLibreView({
   recenterTrigger = 0,
   routeGeoJson,
   segmentsGeoJson,
+  trafficGeoJson,
   hazards = [],
   onSelectHazard,
 }: MapLibreViewProps) {
@@ -109,15 +111,15 @@ export function MapLibreView({
             id: 'route-casing',
             type: 'line',
             source: 'route',
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#0D0F12', 'line-width': 10, 'line-opacity': 0.95 }
+            layout: { 'line-cap': 'butt', 'line-join': 'miter' },
+            paint: { 'line-color': '#14130F', 'line-width': 9 }
           });
           map.addLayer({
             id: 'route-line',
             type: 'line',
             source: 'route',
-            layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': '#38BDF8', 'line-width': 5 }
+            layout: { 'line-cap': 'butt', 'line-join': 'miter' },
+            paint: { 'line-color': '#F05A14', 'line-width': 5 }
           });
         }
         const coords = payload.route.coordinates || [];
@@ -148,6 +150,30 @@ export function MapLibreView({
             map.fitBounds(bounds, { padding: 60, duration: 700 });
             routeFitted = true;
           }
+        }
+      }
+
+      if (payload.traffic && payload.traffic.features && payload.traffic.features.length > 0) {
+        if (map.getSource('traffic')) {
+          map.getSource('traffic').setData(payload.traffic);
+        } else {
+          map.addSource('traffic', { type: 'geojson', data: payload.traffic });
+          map.addLayer({
+            id: 'traffic-line',
+            type: 'line',
+            source: 'traffic',
+            layout: { 'line-cap': 'butt', 'line-join': 'miter' },
+            paint: {
+              'line-width': 6,
+              'line-color': [
+                'match', ['get', 'traffic_level'],
+                'clear', '#9CCFE3',
+                'slow', '#EAB308',
+                'heavy', '#DC2626',
+                '#F05A14'
+              ]
+            }
+          });
         }
       }
 
@@ -210,6 +236,7 @@ export function MapLibreView({
     const payload = JSON.stringify({
       route: routeGeoJson || null,
       segments: segmentsGeoJson || null,
+      traffic: trafficGeoJson || null,
       hazards,
     });
     webViewRef.current?.injectJavaScript(`window.updateSafeRouteData && window.updateSafeRouteData(${payload}); true;`);
@@ -217,7 +244,7 @@ export function MapLibreView({
 
   useEffect(() => {
     pushData();
-  }, [routeGeoJson, segmentsGeoJson, hazards]);
+  }, [routeGeoJson, segmentsGeoJson, trafficGeoJson, hazards]);
 
   useEffect(() => {
     const cam = JSON.stringify({

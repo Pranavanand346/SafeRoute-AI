@@ -13,6 +13,8 @@ interface NavigationState {
   setHazardLeadMeters: (m: number) => void;
   plannedRoutes: any[];
   setPlannedRoutes: (r: any[]) => void;
+  trafficContext: any;
+  setTrafficContext: (t: any) => void;
   selectedRouteIndex: number;
   setSelectedRouteIndex: (idx: number) => void;
   origin: { label: string; lat: number; lon: number } | null;
@@ -31,6 +33,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const [helmetChimeEnabled, setHelmetChimeEnabled] = useState(true);
   const [hazardLeadMeters, setHazardLeadMeters] = useState(300);
   const [plannedRoutes, setPlannedRoutes] = useState<any[]>([]);
+  const [trafficContext, setTrafficContext] = useState<any>(null);
   const [selectedRouteIndex, setSelectedRouteIndex] = useState(0);
   const [origin, setOrigin] = useState<{ label: string; lat: number; lon: number } | null>(null);
   const [destination, setDestination] = useState<{ label: string; lat: number; lon: number } | null>(null);
@@ -49,6 +52,8 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         setHazardLeadMeters,
         plannedRoutes,
         setPlannedRoutes,
+        trafficContext,
+        setTrafficContext,
         selectedRouteIndex,
         setSelectedRouteIndex,
         origin,

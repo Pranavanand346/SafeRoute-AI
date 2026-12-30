@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BrandColors, Card3DShadow, Radii, Spacing } from '../../constants/theme';
+import { BrandColors, Fonts, Typography } from '../../constants/theme';
 import { useNavigationState } from '../../context/NavigationContext';
 
 const STOPS = [
@@ -14,40 +14,31 @@ export default function StopsScreen() {
   const router = useRouter();
   const { setDestination } = useNavigationState();
   const [filter, setFilter] = useState<'ALL' | 'FUEL' | 'EV'>('ALL');
-
   const filtered = STOPS.filter((s) => filter === 'ALL' || s.type === filter);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Fuel & EV Stops</Text>
-      <View style={styles.row}>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.tag}>FUEL & EV STOPS</Text>
+      </View>
+
+      <View style={styles.row3}>
         {(['ALL', 'FUEL', 'EV'] as const).map((f) => (
-          <TouchableOpacity
-            key={f}
-            style={[styles.pill, filter === f && styles.pillActive]}
-            onPress={() => setFilter(f)}
-          >
-            <Text style={[styles.pillText, filter === f && styles.pillTextActive]}>{f}</Text>
+          <TouchableOpacity key={f} style={[styles.tabBtn, filter === f && styles.tabActive]} onPress={() => setFilter(f)}>
+            <Text style={[styles.tabTxt, filter === f && styles.tabTxtActive]}>{f}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
       {filtered.map((s) => (
-        <View key={s.id} style={[styles.card, Card3DShadow]}>
+        <View key={s.id} style={styles.item}>
           <View>
             <Text style={styles.name}>{s.name}</Text>
-            <Text style={styles.meta}>
-              {s.type} • {s.distKm} km ahead
-            </Text>
+            <Text style={styles.meta}>{s.type} / {s.distKm} KM AHEAD</Text>
           </View>
-          <TouchableOpacity
-            style={styles.addBtn}
-            onPress={() => {
-              setDestination({ label: s.name, lat: s.lat, lon: s.lon });
-              router.push('/(tabs)/plan');
-            }}
-          >
-            <Text style={styles.addText}>ROUTE</Text>
+          <TouchableOpacity style={styles.routeBtn} onPress={() => { setDestination({ label: s.name, lat: s.lat, lon: s.lon }); router.push('/(tabs)/plan'); }}>
+            <Text style={styles.routeTxt}>ROUTE</Text>
           </TouchableOpacity>
         </View>
       ))}
@@ -56,34 +47,19 @@ export default function StopsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.midnightTeal },
-  content: { padding: Spacing.lg, paddingTop: 56 },
-  title: { fontSize: 24, fontWeight: '900', color: BrandColors.textLight, marginBottom: Spacing.md },
-  row: { flexDirection: 'row', gap: 8, marginBottom: Spacing.lg },
-  pill: {
-    flex: 1,
-    minHeight: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: Radii.sm,
-    backgroundColor: BrandColors.surfaceCard,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-  },
-  pillActive: { backgroundColor: BrandColors.electricLime, borderColor: BrandColors.electricLime },
-  pillText: { color: BrandColors.icyBlue, fontWeight: '800', fontSize: 12 },
-  pillTextActive: { color: BrandColors.midnightTeal },
-  card: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    marginBottom: Spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  name: { color: BrandColors.textLight, fontWeight: '800', fontSize: 15 },
-  meta: { color: BrandColors.textMuted, fontSize: 12, marginTop: 4, fontVariant: ['tabular-nums'] },
-  addBtn: { backgroundColor: BrandColors.electricLime, paddingHorizontal: 16, paddingVertical: 10, borderRadius: Radii.sm },
-  addText: { color: BrandColors.midnightTeal, fontWeight: '900', fontSize: 12 },
+  container: { flex: 1, backgroundColor: BrandColors.background },
+  content: { paddingTop: 42 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  tag: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  row3: { flexDirection: 'row', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  tabBtn: { flex: 1, minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1.5, borderColor: BrandColors.ink },
+  tabActive: { backgroundColor: BrandColors.ink },
+  tabTxt: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  tabTxtActive: { color: BrandColors.background },
+  item: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  name: { fontFamily: Fonts.bodyBold, fontSize: 15, color: BrandColors.ink },
+  meta: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 2, ...Typography.tabular },
+  routeBtn: { minHeight: 40, paddingHorizontal: 14, backgroundColor: BrandColors.primary, justifyContent: 'center', borderWidth: 1.5, borderColor: BrandColors.ink },
+  routeTxt: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
 });

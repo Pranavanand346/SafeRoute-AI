@@ -1,42 +1,50 @@
 /**
- * SafeRoute AI — "Kinetic Urban" Design System
- * Light, warm-stone automotive navigation theme.
+ * SafeRoute AI — Editorial Brutalist Design System
+ * Ivory #EFEADC, Ink #14130F, Orange #F05A14, Light Blue #9CCFE3.
+ * Square corners, 1.5px ink dividers, zero shadows or gradients.
  */
 export const BrandColors = {
-  background: '#ECE8DF',      // Warm stone
-  surface: '#F8F6F0',         // Ivory
-  surfaceElevated: '#FFFFFF', // Floating control highlight
-  primary: '#0F5C63',         // Deep teal
-  primaryDark: '#0A4247',     // Pressed / bottom edge
-  accent: '#E8A13A',          // Amber (use dark ink text on it)
-  ink: '#17232B',             // Primary text
-  secondary: '#52606A',       // Secondary text
-  danger: '#B93A32',          // Hazard / error
-  success: '#2E7448',         // Verified / safe
-  border: 'rgba(23, 35, 43, 0.12)',
-  topHighlight: 'rgba(255, 255, 255, 0.75)',
+  background: '#EFEADC',
+  surface: '#EFEADC',
+  surfaceElevated: '#EFEADC',
+  primary: '#F05A14',
+  primaryDark: '#14130F',
+  accent: '#9CCFE3',
+  ink: '#14130F',
+  secondary: '#14130F',
+  danger: '#DC2626',
+  success: '#14130F',
+  border: '#14130F',
+  topHighlight: '#14130F',
+  white: '#EFEADC',
 
-  // Compatibility aliases for non-Phase-1 screens until Phase 2
-  midnightTeal: '#ECE8DF',
-  deepTeal: '#0F5C63',
-  electricLime: '#E8A13A',
-  brightCyan: '#0F5C63',
-  icyBlue: '#52606A',
-  softLavender: '#E8A13A',
-  warmOffWhite: '#F8F6F0',
-  white: '#FFFFFF',
-  surfaceDark: '#ECE8DF',
-  surfaceCard: '#F8F6F0',
-  borderGlow: 'rgba(23, 35, 43, 0.12)',
-  textLight: '#17232B',
-  textMuted: '#52606A',
+  // Compatibility aliases
+  midnightTeal: '#EFEADC',
+  deepTeal: '#14130F',
+  electricLime: '#F05A14',
+  brightCyan: '#9CCFE3',
+  icyBlue: '#14130F',
+  softLavender: '#9CCFE3',
+  warmOffWhite: '#EFEADC',
+  surfaceDark: '#EFEADC',
+  surfaceCard: '#EFEADC',
+  borderGlow: '#14130F',
+  textLight: '#14130F',
+  textMuted: '#14130F',
 };
 
 export const RiskColors: Record<'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN', string> = {
-  LOW: '#2E7448',
-  MEDIUM: '#E8A13A',
-  HIGH: '#B93A32',
-  UNKNOWN: '#52606A',
+  LOW: '#9CCFE3',
+  MEDIUM: '#EAB308',
+  HIGH: '#DC2626',
+  UNKNOWN: '#6B7280',
+};
+
+export const Fonts = {
+  display: 'Anton_400Regular',
+  mono: 'IBMPlexMono_500Medium',
+  body: 'Manrope_500Medium',
+  bodyBold: 'Manrope_700Bold',
 };
 
 export const Spacing = {
@@ -48,35 +56,23 @@ export const Spacing = {
 };
 
 export const Radii = {
-  sm: 8,
-  md: 14,
-  lg: 20,
-  pill: 999,
+  sm: 0,
+  md: 0,
+  lg: 0,
+  pill: 0,
 };
 
 export const Elevation = {
-  card: {
-    shadowColor: '#17232B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  floating: {
-    shadowColor: '#17232B',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 20,
-    elevation: 8,
-  },
+  card: { borderWidth: 1.5, borderColor: '#14130F' },
+  floating: { borderWidth: 1.5, borderColor: '#14130F' },
 };
 
 export const Card3DShadow = Elevation.card;
 
 export const Typography = {
-  h1: { fontSize: 24, fontWeight: '800' as const, letterSpacing: -0.4, color: '#17232B' },
-  h2: { fontSize: 18, fontWeight: '700' as const, letterSpacing: -0.2, color: '#17232B' },
-  body: { fontSize: 14, fontWeight: '500' as const, color: '#17232B' },
-  caption: { fontSize: 12, fontWeight: '600' as const, color: '#52606A' },
+  h1: { fontFamily: 'Anton_400Regular', fontSize: 32, color: '#14130F' },
+  h2: { fontFamily: 'Anton_400Regular', fontSize: 22, color: '#14130F' },
+  body: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: '#14130F' },
+  caption: { fontFamily: 'IBMPlexMono_500Medium', fontSize: 11, color: '#14130F' },
   tabular: { fontVariant: ['tabular-nums'] as const },
 };

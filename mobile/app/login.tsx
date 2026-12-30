@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BrandColors, Card3DShadow, Radii, Spacing } from '../constants/theme';
+import { BrandColors, Fonts } from '../constants/theme';
 import { api, saveToken } from '../services/api';
 
 export default function LoginScreen() {
@@ -20,14 +20,10 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
-      if (isRegister) {
-        await api.register(email.trim(), fullName.trim(), password);
-      }
+      if (isRegister) await api.register(email.trim(), fullName.trim(), password);
       const res = await api.login(email.trim(), password);
       await saveToken(res.access_token);
-      if (vehicle) {
-        await api.addVehicle(vehicle, `My ${vehicle.replace('_', ' ')}`, true).catch(() => {});
-      }
+      if (vehicle) await api.addVehicle(vehicle, `My ${vehicle.replace('_', ' ')}`, true).catch(() => {});
       router.replace('/(tabs)');
     } catch (e: any) {
       Alert.alert('Authentication Error', e.message || 'Unable to sign in');
@@ -38,80 +34,46 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{isRegister ? 'Create Account' : 'Welcome Back'}</Text>
-      <Text style={styles.subtitle}>Connect to SafeRoute AI Intelligence</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.tag}>{isRegister ? 'REGISTER' : 'SIGN IN'}</Text>
+      </View>
+
+      <View style={styles.heroBox}>
+        <Text style={styles.title}>{isRegister ? 'CREATE ACCOUNT.' : 'WELCOME BACK.'}</Text>
+      </View>
 
       {isRegister && (
-        <TextInput
-          style={styles.input}
-          placeholder="Full Name"
-          placeholderTextColor={BrandColors.textMuted}
-          value={fullName}
-          onChangeText={setFullName}
-        />
+        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#52606A" value={fullName} onChangeText={setFullName} />
       )}
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        placeholderTextColor={BrandColors.textMuted}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor={BrandColors.textMuted}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#52606A" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
+      <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#52606A" secureTextEntry value={password} onChangeText={setPassword} />
 
-      <TouchableOpacity style={[styles.cta, Card3DShadow]} onPress={handleSubmit} disabled={loading}>
-        {loading ? (
-          <ActivityIndicator color={BrandColors.midnightTeal} />
-        ) : (
-          <Text style={styles.ctaText}>{isRegister ? 'Register & Continue' : 'Sign In'}</Text>
-        )}
+      <TouchableOpacity style={styles.cta} onPress={handleSubmit} disabled={loading}>
+        {loading ? <ActivityIndicator color={BrandColors.ink} /> : <Text style={styles.ctaTxt}>{isRegister ? 'REGISTER →' : 'SIGN IN →'}</Text>}
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => setIsRegister(!isRegister)} style={styles.switchBtn}>
-        <Text style={styles.switchText}>
-          {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register"}
-        </Text>
+      <TouchableOpacity onPress={() => setIsRegister(!isRegister)} style={styles.linkRow}>
+        <Text style={styles.linkTxt}>{isRegister ? 'HAVE AN ACCOUNT? SIGN IN' : 'NO ACCOUNT? REGISTER'}</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.replace('/(tabs)')} style={styles.skipBtn}>
-        <Text style={styles.skipText}>Continue as Guest (Read-Only Map)</Text>
+      <TouchableOpacity onPress={() => router.replace('/(tabs)')} style={styles.linkRow}>
+        <Text style={styles.linkTxt}>CONTINUE AS GUEST →</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.midnightTeal, padding: Spacing.lg, justifyContent: 'center' },
-  title: { color: BrandColors.textLight, fontSize: 28, fontWeight: '900' },
-  subtitle: { color: BrandColors.brightCyan, fontSize: 14, marginBottom: Spacing.lg, marginTop: 4 },
-  input: {
-    backgroundColor: BrandColors.surfaceCard,
-    color: BrandColors.textLight,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    marginBottom: Spacing.sm,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-  },
-  cta: {
-    backgroundColor: BrandColors.electricLime,
-    padding: Spacing.md,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    marginTop: Spacing.md,
-  },
-  ctaText: { color: BrandColors.midnightTeal, fontSize: 16, fontWeight: '900' },
-  switchBtn: { marginTop: Spacing.md, alignItems: 'center' },
-  switchText: { color: BrandColors.icyBlue, fontSize: 13 },
-  skipBtn: { marginTop: Spacing.lg, alignItems: 'center' },
-  skipText: { color: BrandColors.textMuted, fontSize: 12, textDecorationLine: 'underline' },
+  container: { flex: 1, backgroundColor: BrandColors.background, paddingTop: 42 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  tag: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  heroBox: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  title: { fontFamily: Fonts.display, fontSize: 36, color: BrandColors.ink },
+  input: { minHeight: 52, borderBottomWidth: 1.5, borderColor: BrandColors.ink, paddingHorizontal: 16, fontFamily: Fonts.body, fontSize: 14, color: BrandColors.ink },
+  cta: { minHeight: 56, backgroundColor: BrandColors.primary, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  ctaTxt: { fontFamily: Fonts.display, fontSize: 22, color: BrandColors.ink },
+  linkRow: { minHeight: 48, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  linkTxt: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
 });

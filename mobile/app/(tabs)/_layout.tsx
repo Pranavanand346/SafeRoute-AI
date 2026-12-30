@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { BrandColors } from '../../constants/theme';
+import { BrandColors, Fonts } from '../../constants/theme';
 
 export default function TabLayout() {
   return (
@@ -7,21 +7,30 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: BrandColors.midnightTeal,
-          borderTopColor: BrandColors.borderGlow,
-          height: 62,
-          paddingBottom: 8,
+          backgroundColor: BrandColors.background,
+          borderTopWidth: 1.5,
+          borderTopColor: BrandColors.ink,
+          height: 56,
+          paddingBottom: 6,
+          elevation: 0,
         },
-        tabBarActiveTintColor: BrandColors.electricLime,
-        tabBarInactiveTintColor: BrandColors.textMuted,
+        tabBarLabelStyle: {
+          fontFamily: Fonts.mono,
+          fontSize: 10,
+          textTransform: 'uppercase',
+        },
+        tabBarActiveTintColor: BrandColors.primary,
+        tabBarInactiveTintColor: BrandColors.ink,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="plan" options={{ title: 'Plan' }} />
-      <Tabs.Screen name="report" options={{ title: 'Report' }} />
-      <Tabs.Screen name="vehicles" options={{ title: 'Vehicles' }} />
-      <Tabs.Screen name="history" options={{ title: 'History' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="index" options={{ title: 'MAP' }} />
+      <Tabs.Screen name="plan" options={{ title: 'PLAN' }} />
+      <Tabs.Screen name="report" options={{ title: 'REPORT' }} />
+      <Tabs.Screen name="history" options={{ title: 'MY REPORTS' }} />
+      <Tabs.Screen name="profile" options={{ title: 'PROFILE' }} />
+      <Tabs.Screen name="vehicles" options={{ href: null }} />
+      <Tabs.Screen name="stops" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }

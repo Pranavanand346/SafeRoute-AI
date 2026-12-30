@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { BrandColors, Elevation, Radii, RiskColors, Spacing, Typography } from '../../constants/theme';
+import { BrandColors, Fonts, Typography } from '../../constants/theme';
 import { api } from '../../services/api';
 import { MapLibreView } from '../../components/MapLibreView';
-import { Button } from '../../components/ui/Button';
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
@@ -44,95 +43,116 @@ export default function HomeScreen() {
     .slice(0, 2);
 
   return (
-    <View style={styles.container}>
-      <MapLibreView centerLat={coords.lat} centerLon={coords.lon} hazards={hazards} />
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.coords}>
+          {coords.lat.toFixed(4)} N / {coords.lon.toFixed(4)} E
+        </Text>
+      </View>
+
+      <View style={styles.heroBox}>
+        <Text style={styles.hero}>KNOW YOUR{'\n'}ROAD.</Text>
+      </View>
 
       <TouchableOpacity
-        style={[styles.searchPill, Elevation.floating]}
+        style={styles.searchStrip}
         onPress={() => router.push('/(tabs)/plan')}
-        activeOpacity={0.9}
+        activeOpacity={0.85}
       >
-        <Text style={styles.searchText}>Where are you going?</Text>
+        <Text style={styles.searchTxt}>Where are you going?</Text>
+        <Text style={styles.arrow}>→</Text>
       </TouchableOpacity>
 
-      <View style={[styles.sheet, Elevation.floating]}>
-        <View style={styles.handle} />
-        <Text style={styles.nearTitle}>Near you</Text>
-
-        {nearby.length === 0 ? (
-          <Text style={styles.emptyText}>No reported hazards near your location.</Text>
-        ) : (
-          nearby.map((h) => {
-            const sev = (h.severity || 'MEDIUM').toUpperCase() as 'LOW' | 'MEDIUM' | 'HIGH';
-            const barColor = RiskColors[sev] || RiskColors.MEDIUM;
-            return (
-              <View key={h.id} style={styles.hazardRow}>
-                <View style={[styles.sevBar, { backgroundColor: barColor }]} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.hTitle}>{h.category.replace('_', ' ')}</Text>
-                  <Text style={styles.hSub}>
-                    {h.road_name || h.landmark || 'Local road'} · {sev.charAt(0) + sev.slice(1).toLowerCase()}
-                  </Text>
-                </View>
-                <Text style={styles.hDist}>{h.distKm.toFixed(1)} km</Text>
-              </View>
-            );
-          })
-        )}
-
-        <Button
-          label="Report a hazard"
-          variant="primary"
-          onPress={() => router.push('/(tabs)/report')}
-          style={styles.reportBtn}
-        />
+      <View style={styles.mapBox}>
+        <MapLibreView centerLat={coords.lat} centerLon={coords.lon} hazards={hazards} />
       </View>
-    </View>
+
+      {nearby.length === 0 ? (
+        <View style={styles.rowItem}>
+          <Text style={styles.emptyTxt}>NO REPORTED HAZARDS NEARBY</Text>
+        </View>
+      ) : (
+        nearby.map((h, idx) => (
+          <View key={h.id} style={styles.rowItem}>
+            <Text style={styles.num}>0{idx + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.hTitle}>{h.category.replace('_', ' ')}</Text>
+              <Text style={styles.hMeta}>
+                {(h.road_name || h.landmark || 'LOCAL ROAD').toUpperCase()} / {(h.severity || 'MEDIUM').toUpperCase()}
+              </Text>
+            </View>
+            <Text style={styles.hDist}>{h.distKm.toFixed(1)} KM</Text>
+          </View>
+        ))
+      )}
+
+      <TouchableOpacity
+        style={styles.cta}
+        onPress={() => router.push('/(tabs)/report')}
+        activeOpacity={0.85}
+      >
+        <Text style={styles.ctaTxt}>REPORT A HAZARD →</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BrandColors.background },
-  searchPill: {
-    position: 'absolute',
-    top: 48,
-    left: Spacing.md,
-    right: Spacing.md,
+  content: { paddingTop: 42 },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1.5,
+    borderBottomColor: BrandColors.ink,
+  },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  coords: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  heroBox: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1.5,
+    borderBottomColor: BrandColors.ink,
+  },
+  hero: { fontFamily: Fonts.display, fontSize: 48, lineHeight: 50, color: BrandColors.ink },
+  searchStrip: {
     minHeight: 52,
-    backgroundColor: BrandColors.surfaceElevated,
-    borderRadius: Radii.pill,
-    paddingHorizontal: Spacing.lg,
+    backgroundColor: BrandColors.accent,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1.5,
+    borderBottomColor: BrandColors.ink,
+  },
+  searchTxt: { fontFamily: Fonts.bodyBold, fontSize: 15, color: BrandColors.ink },
+  arrow: { fontSize: 18, color: BrandColors.ink, fontWeight: '700' },
+  mapBox: { height: 240, borderBottomWidth: 1.5, borderBottomColor: BrandColors.ink },
+  rowItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1.5,
+    borderBottomColor: BrandColors.ink,
+    gap: 14,
+  },
+  num: { fontFamily: Fonts.display, fontSize: 28, color: BrandColors.primary, ...Typography.tabular },
+  hTitle: { fontFamily: Fonts.bodyBold, fontSize: 15, color: BrandColors.ink, textTransform: 'capitalize' },
+  hMeta: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, marginTop: 2 },
+  hDist: { fontFamily: Fonts.display, fontSize: 22, color: BrandColors.ink, ...Typography.tabular },
+  emptyTxt: { fontFamily: Fonts.mono, fontSize: 12, color: BrandColors.ink },
+  cta: {
+    minHeight: 56,
+    backgroundColor: BrandColors.primary,
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: BrandColors.border,
+    alignItems: 'center',
+    borderBottomWidth: 1.5,
+    borderBottomColor: BrandColors.ink,
   },
-  searchText: { fontSize: 15, color: BrandColors.secondary, fontWeight: '600' },
-  sheet: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: BrandColors.surfaceElevated,
-    borderTopLeftRadius: Radii.lg,
-    borderTopRightRadius: Radii.lg,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: 10,
-    paddingBottom: Spacing.md,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#CBD5E1',
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  nearTitle: { ...Typography.h2, marginBottom: 12 },
-  emptyText: { ...Typography.caption, marginBottom: 14 },
-  hazardRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
-  sevBar: { width: 5, height: 36, borderRadius: 3 },
-  hTitle: { fontSize: 15, fontWeight: '700', color: BrandColors.ink, textTransform: 'capitalize' },
-  hSub: { fontSize: 13, color: BrandColors.secondary, marginTop: 2 },
-  hDist: { fontSize: 15, fontWeight: '700', color: BrandColors.ink, ...Typography.tabular },
-  reportBtn: { marginTop: 4, borderRadius: Radii.md },
+  ctaTxt: { fontFamily: Fonts.display, fontSize: 22, color: BrandColors.ink, letterSpacing: 0.5 },
 });

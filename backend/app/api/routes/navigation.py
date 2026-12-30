@@ -78,6 +78,11 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
 
     scored_routes = []
     for r in routes:
+        if tomtom_route and r.get("route_index") == 0:
+            r["duration_min"] = tomtom_route["duration_min"]
+            r["traffic_aware"] = True
+        else:
+            r["traffic_aware"] = False
         coords = r.get("geometry", {}).get("coordinates", [])
         match = match_route_to_segments(coords, db_segs)
         assessments = []

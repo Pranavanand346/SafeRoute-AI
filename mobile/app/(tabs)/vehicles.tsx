@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { BrandColors, Card3DShadow, Radii, Spacing } from '../../constants/theme';
+import { BrandColors, Fonts } from '../../constants/theme';
 import { api } from '../../services/api';
 import { useNavigationState, VehicleCategory } from '../../context/NavigationContext';
 
@@ -10,74 +10,51 @@ export default function VehiclesScreen() {
   const [label, setLabel] = useState('');
   const [category, setCategory] = useState<VehicleCategory>('two_wheeler');
 
-  const load = () => {
-    api.getVehicles().then(setVehicles).catch(() => setVehicles([]));
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
+  const load = () => { api.getVehicles().then(setVehicles).catch(() => setVehicles([])); };
+  useEffect(() => { load(); }, []);
 
   const handleAdd = async () => {
     if (!label.trim()) return;
     try {
       await api.addVehicle(category, label.trim(), true);
-      setVehicle(category);
-      setLabel('');
-      load();
-    } catch (e: any) {
-      Alert.alert('Sign In Required', e.message || 'Please sign in to save vehicles.');
-    }
+      setVehicle(category); setLabel(''); load();
+    } catch (e: any) { Alert.alert('Sign In Required', e.message || 'Sign in to save vehicles.'); }
   };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>My Vehicles</Text>
-      <Text style={styles.sub}>Active: {vehicle.replace('_', ' ').toUpperCase()}</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.brand}>SAFEROUTE</Text>
+        <Text style={styles.tag}>VEHICLES</Text>
+      </View>
 
-      <View style={styles.row}>
+      <View style={styles.vehRow}>
         {(['two_wheeler', 'car', 'heavy_vehicle'] as const).map((c) => (
           <TouchableOpacity
             key={c}
-            style={[styles.pill, category === c && styles.pillActive]}
-            onPress={() => {
-              setCategory(c);
-              setVehicle(c);
-            }}
+            style={[styles.vehBtn, category === c && styles.vehActive]}
+            onPress={() => { setCategory(c); setVehicle(c); }}
           >
-            <Text style={[styles.pillText, category === c && styles.pillTextActive]}>
-              {c.replace('_', ' ').toUpperCase()}
-            </Text>
+            <Text style={[styles.vehTxt, category === c && styles.vehTxtActive]}>{c.replace('_', ' ').toUpperCase()}</Text>
           </TouchableOpacity>
         ))}
       </View>
 
       <View style={styles.addRow}>
-        <TextInput
-          style={styles.input}
-          value={label}
-          onChangeText={setLabel}
-          placeholder="Vehicle name (e.g. Royal Enfield)"
-          placeholderTextColor={BrandColors.textMuted}
-        />
+        <TextInput style={styles.input} value={label} onChangeText={setLabel} placeholder="Vehicle name..." placeholderTextColor="#52606A" />
         <TouchableOpacity style={styles.addBtn} onPress={handleAdd}>
-          <Text style={styles.addText}>Add</Text>
+          <Text style={styles.addTxt}>ADD</Text>
         </TouchableOpacity>
       </View>
 
       {vehicles.map((v) => (
-        <View key={v.id} style={[styles.card, Card3DShadow]}>
+        <View key={v.id} style={styles.row}>
           <View>
             <Text style={styles.vLabel}>{v.label}</Text>
-            <Text style={styles.vCat}>{v.category.replace('_', ' ')}</Text>
+            <Text style={styles.tag}>{v.category.replace('_', ' ').toUpperCase()}</Text>
           </View>
-          <TouchableOpacity
-            onPress={() => {
-              setVehicle(v.category as VehicleCategory);
-              api.setDefaultVehicle(v.id).then(load).catch(() => {});
-            }}
-          >
-            <Text style={styles.selectLink}>{v.is_default ? 'DEFAULT' : 'SELECT'}</Text>
+          <TouchableOpacity onPress={() => { setVehicle(v.category as VehicleCategory); api.setDefaultVehicle(v.id).then(load).catch(() => {}); }}>
+            <Text style={styles.selectTxt}>{v.is_default ? 'DEFAULT' : 'SELECT'}</Text>
           </TouchableOpacity>
         </View>
       ))}
@@ -86,47 +63,21 @@ export default function VehiclesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.midnightTeal },
-  content: { padding: Spacing.lg, paddingTop: 56 },
-  title: { fontSize: 26, fontWeight: '900', color: BrandColors.textLight },
-  sub: { color: BrandColors.brightCyan, fontSize: 13, fontWeight: '700', marginTop: 4, marginBottom: Spacing.md },
-  row: { flexDirection: 'row', gap: 8, marginBottom: Spacing.md },
-  pill: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: Radii.pill,
-    backgroundColor: BrandColors.surfaceCard,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    alignItems: 'center',
-  },
-  pillActive: { backgroundColor: BrandColors.electricLime, borderColor: BrandColors.electricLime },
-  pillText: { fontSize: 10, fontWeight: '800', color: BrandColors.icyBlue },
-  pillTextActive: { color: BrandColors.midnightTeal },
-  addRow: { flexDirection: 'row', gap: 8, marginBottom: Spacing.lg },
-  input: {
-    flex: 1,
-    backgroundColor: BrandColors.surfaceCard,
-    color: BrandColors.textLight,
-    borderRadius: Radii.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-  },
-  addBtn: { backgroundColor: BrandColors.electricLime, paddingHorizontal: 20, borderRadius: Radii.md, justifyContent: 'center' },
-  addText: { color: BrandColors.midnightTeal, fontWeight: '900' },
-  card: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    marginBottom: Spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  vLabel: { color: BrandColors.textLight, fontWeight: '800', fontSize: 15 },
-  vCat: { color: BrandColors.textMuted, fontSize: 12, textTransform: 'capitalize' },
-  selectLink: { color: BrandColors.electricLime, fontSize: 11, fontWeight: '900' },
+  container: { flex: 1, backgroundColor: BrandColors.background },
+  content: { paddingTop: 42 },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  brand: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  tag: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink },
+  vehRow: { flexDirection: 'row', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  vehBtn: { flex: 1, minHeight: 48, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1.5, borderColor: BrandColors.ink },
+  vehActive: { backgroundColor: BrandColors.ink },
+  vehTxt: { fontFamily: Fonts.mono, fontSize: 10, color: BrandColors.ink },
+  vehTxtActive: { color: BrandColors.background },
+  addRow: { flexDirection: 'row', borderBottomWidth: 1.5, borderColor: BrandColors.ink },
+  input: { flex: 1, minHeight: 48, paddingHorizontal: 16, fontFamily: Fonts.body, fontSize: 14, color: BrandColors.ink },
+  addBtn: { minHeight: 48, paddingHorizontal: 22, backgroundColor: BrandColors.primary, justifyContent: 'center', borderLeftWidth: 1.5, borderColor: BrandColors.ink },
+  addTxt: { fontFamily: Fonts.display, fontSize: 18, color: BrandColors.ink },
+  row: { padding: 16, borderBottomWidth: 1.5, borderColor: BrandColors.ink, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  vLabel: { fontFamily: Fonts.bodyBold, fontSize: 15, color: BrandColors.ink },
+  selectTxt: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.primary },
 });
