@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     S3_ACCESS_KEY_ID: str = ""
     S3_SECRET_ACCESS_KEY: str = ""
     S3_BUCKET: str = "hazard-photos"
+    TOMTOM_API_KEY: str = ""
     ML_ARTIFACTS_DIR: str = str(
         Path(__file__).resolve().parents[3] / "ml" / "artifacts"
     )

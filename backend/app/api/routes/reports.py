@@ -199,6 +199,20 @@ def confirm_report(
     return {"report_id": report.id, "confirmations_count": report.confirmations_count, "status": report.status}
 
 
+@router.post("/reports/{report_id}/dismiss")
+def dismiss_report(
+    report_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    report = db.query(HazardReport).filter(HazardReport.id == report_id).first()
+    if not report:
+        raise HTTPException(status_code=404, detail="Hazard report not found")
+    db.add(AuditLog(actor_id=current_user.id, action="report_not_there", entity_type="hazard_report", entity_id=str(report.id)))
+    db.commit()
+    return {"report_id": report.id, "status": report.status, "recorded": "not_there"}
+
+
 @router.delete("/reports/{report_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_own_report(
     report_id: int,

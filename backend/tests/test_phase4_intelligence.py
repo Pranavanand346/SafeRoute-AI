@@ -148,3 +148,23 @@ def test_hazard_spatial_matching_within_and_beyond_threshold():
     assert find_nearest_segment(12.68195, 79.98885, segs, max_dist_m=75.0) == 10
     # Too far from any segment (> 1 km)
     assert find_nearest_segment(12.7000, 80.0000, segs, max_dist_m=75.0) is None
+
+
+def test_tomtom_traffic_missing_key_and_failure(monkeypatch):
+    import asyncio
+    from app.services import traffic_service
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "TOMTOM_API_KEY", "")
+    assert asyncio.run(traffic_service.fetch_tomtom_traffic_route(12.68, 79.98, 12.92, 80.11)) is None
+
+    # Test mixed traffic sections GeoJSON builder
+    coords = [[79.98, 12.68], [79.99, 12.69], [80.00, 12.70], [80.01, 12.71]]
+    sections = [
+        {"sectionType": "TRAFFIC", "startPointIndex": 0, "endPointIndex": 1, "magnitudeOfDelay": 0},
+        {"sectionType": "TRAFFIC", "startPointIndex": 1, "endPointIndex": 2, "magnitudeOfDelay": 2},
+        {"sectionType": "TRAFFIC", "startPointIndex": 2, "endPointIndex": 3, "magnitudeOfDelay": 4},
+    ]
+    fc = traffic_service.build_traffic_sections_geojson(coords, sections)
+    levels = [f["properties"]["traffic_level"] for f in fc["features"]]
+    assert levels == ["clear", "slow", "heavy"]

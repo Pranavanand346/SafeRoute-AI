@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
@@ -11,55 +11,43 @@ import {
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { useRouter } from 'expo-router';
-import { BrandColors, Radii, Spacing, Typography } from '../../constants/theme';
+import { BrandColors, Elevation, Radii, Spacing, Typography } from '../../constants/theme';
 import { api, getOfflineCache, setOfflineCache } from '../../services/api';
-import { searchDestination } from '../../services/geocoding';
+import { MapLibreView } from '../../components/MapLibreView';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Chip } from '../../components/ui/Chip';
-import { Input } from '../../components/ui/Input';
 
 const CATEGORIES = [
-  'pothole',
-  'waterlogging',
-  'road_damage',
-  'accident',
-  'poor_lighting',
-  'road_obstruction',
-  'fallen_tree',
-  'other',
+  { id: 'pothole', label: 'Pothole' },
+  { id: 'waterlogging', label: 'Water\nlogging' },
+  { id: 'road_damage', label: 'Road\ndamage' },
+  { id: 'accident', label: 'Accident' },
+  { id: 'poor_lighting', label: 'Poor\nlighting' },
+  { id: 'road_obstruction', label: 'Obstruction' },
+  { id: 'fallen_tree', label: 'Fallen tree' },
+  { id: 'other', label: 'Other' },
 ];
 
-interface PhotoItem {
-  uri: string;
-  objectKey?: string;
-  status: 'pending' | 'uploading' | 'uploaded' | 'error';
-  error?: string;
-}
-
 export default function ReportHazardScreen() {
-  const router = useRouter();
   const [category, setCategory] = useState('pothole');
-  const [severity, setSeverity] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('MEDIUM');
-  const [roadName, setRoadName] = useState('');
-  const [landmark, setLandmark] = useState('');
-  const [addressQuery, setAddressQuery] = useState('');
-  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
-  const [description, setDescription] = useState('');
-  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [severity, setSeverity] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('HIGH');
+  const [coords, setCoords] = useState({ lat: 12.9716, lon: 80.0432 });
+  const [accuracyM, setAccuracyM] = useState<number | null>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  const compressImage = async (uri: string): Promise<string> => {
-    const result = await ImageManipulator.manipulateAsync(
-      uri,
-      [{ resize: { width: 1600 } }],
-      { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
-    );
-    return result.uri;
-  };
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') return;
+      try {
+        const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        setCoords({ lat: loc.coords.latitude, lon: loc.coords.longitude });
+        setAccuracyM(loc.coords.accuracy ? Math.round(loc.coords.accuracy) : null);
+      } catch {}
+    })();
+  }, []);
 
-  const handlePickPhotos = async (useCamera: boolean) => {
+  const pickPhoto = async (useCamera: boolean) => {
     if (photos.length >= 5) {
       Alert.alert('Limit Reached', 'Maximum 5 photos per report.');
       return;
@@ -79,95 +67,38 @@ export default function ReportHazardScreen() {
           quality: 0.8,
         });
     if (res.canceled) return;
-
-    const added: PhotoItem[] = [];
-    for (const asset of res.assets.slice(0, 5 - photos.length)) {
-      const compressed = await compressImage(asset.uri);
-      added.push({ uri: compressed, status: 'pending' });
-    }
-    setPhotos((prev) => [...prev, ...added]);
-  };
-
-  const uploadSinglePhoto = async (index: number): Promise<string | null> => {
-    setPhotos((prev) =>
-      prev.map((p, i) => (i === index ? { ...p, status: 'uploading', error: undefined } : p))
-    );
-    try {
-      const res = await api.uploadHazardPhoto(photos[index].uri);
-      setPhotos((prev) =>
-        prev.map((p, i) =>
-          i === index ? { ...p, status: 'uploaded', objectKey: res.object_key } : p
-        )
+    const next: string[] = [];
+    for (const a of res.assets.slice(0, 5 - photos.length)) {
+      const m = await ImageManipulator.manipulateAsync(
+        a.uri,
+        [{ resize: { width: 1600 } }],
+        { compress: 0.8, format: ImageManipulator.SaveFormat.JPEG }
       );
-      return res.object_key;
-    } catch (e: any) {
-      setPhotos((prev) =>
-        prev.map((p, i) =>
-          i === index ? { ...p, status: 'error', error: e.message || 'Upload failed' } : p
-        )
-      );
-      return null;
+      next.push(m.uri);
     }
-  };
-
-  const detectGps = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('GPS Denied', 'Search an address below to set the hazard location.');
-      return;
-    }
-    const loc = await Location.getCurrentPositionAsync({});
-    setCoords({ lat: loc.coords.latitude, lon: loc.coords.longitude });
-  };
-
-  const searchAddress = async () => {
-    if (!addressQuery.trim()) return;
-    try {
-      const results = await searchDestination(addressQuery);
-      if (results.length > 0) {
-        setCoords({ lat: results[0].lat, lon: results[0].lon });
-        setAddressQuery(results[0].label);
-      } else {
-        Alert.alert('Not Found', 'No matching address found.');
-      }
-    } catch (e: any) {
-      Alert.alert('Search Failed', e.message || 'Unable to geocode address.');
-    }
+    setPhotos((p) => [...p, ...next]);
   };
 
   const handleSubmit = async () => {
-    if (!coords) {
-      Alert.alert('Location Required', 'Tap Use GPS or Search Address first.');
-      return;
-    }
     setSubmitting(true);
     const uploadedKeys: string[] = [];
-    for (let i = 0; i < photos.length; i++) {
-      if (photos[i].objectKey) {
-        uploadedKeys.push(photos[i].objectKey!);
-      } else {
-        const key = await uploadSinglePhoto(i);
-        if (key) uploadedKeys.push(key);
-      }
+    for (const uri of photos) {
+      try {
+        const up = await api.uploadHazardPhoto(uri);
+        uploadedKeys.push(up.object_key);
+      } catch {}
     }
-
     const payload = {
       category,
       severity,
-      road_name: roadName.trim() || undefined,
-      landmark: landmark.trim() || undefined,
-      address: addressQuery.trim() || undefined,
-      description: description.trim() || undefined,
       photo_urls: uploadedKeys,
       idempotency_key: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       latitude: coords.lat,
       longitude: coords.lon,
     };
-
     try {
       await api.submitReport(payload);
       Alert.alert('Report Submitted', 'Status: Pending authority verification.');
-      setDescription('');
       setPhotos([]);
     } catch {
       const existing = (await getOfflineCache<any[]>('queued_reports'))?.data || [];
@@ -179,119 +110,173 @@ export default function ReportHazardScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>Report Road Hazard</Text>
-        <TouchableOpacity onPress={() => router.push('/my-reports' as any)}>
-          <Text style={styles.myReportsLink}>My Reports</Text>
-        </TouchableOpacity>
+    <View style={styles.container}>
+      <View style={styles.mapPreview}>
+        <MapLibreView centerLat={coords.lat} centerLon={coords.lon} />
+        <View style={styles.centerPin}>
+          <View style={styles.pinHead} />
+          <View style={styles.pinTip} />
+        </View>
       </View>
 
-      <Card>
-        <Text style={styles.noticeText}>
-          Only submit hazard reports when your vehicle is safely stopped.
+      <ScrollView style={[styles.sheet, Elevation.floating]} contentContainerStyle={styles.sheetContent}>
+        <Text style={styles.addrTitle}>Selected Location</Text>
+        <Text style={styles.addrSub}>
+          {coords.lat.toFixed(5)}, {coords.lon.toFixed(5)}
+          {accuracyM ? ` · accurate to ${accuracyM} m` : ''}
         </Text>
-      </Card>
 
-      <Text style={styles.sectionLabel}>CATEGORY</Text>
-      <View style={styles.grid}>
-        {CATEGORIES.map((c) => (
-          <Chip
-            key={c}
-            label={c.replace('_', ' ')}
-            selected={category === c}
-            onPress={() => setCategory(c)}
-          />
-        ))}
-      </View>
+        <View style={styles.photoBtns}>
+          <TouchableOpacity style={[styles.photoBox, styles.cameraBox]} onPress={() => pickPhoto(true)}>
+            <Text style={styles.cameraTxt}>+ Camera</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.photoBox} onPress={() => pickPhoto(false)}>
+            <Text style={styles.galleryTxt}>+ Gallery</Text>
+          </TouchableOpacity>
+        </View>
 
-      <Text style={styles.sectionLabel}>SEVERITY</Text>
-      <View style={styles.grid}>
-        {(['LOW', 'MEDIUM', 'HIGH'] as const).map((s) => (
-          <Chip key={s} label={s} selected={severity === s} onPress={() => setSeverity(s)} />
-        ))}
-      </View>
-
-      <Text style={styles.sectionLabel}>LOCATION (MANDATORY)</Text>
-      <View style={styles.locRow}>
-        <Button label="Use GPS" variant="secondary" onPress={detectGps} style={{ flex: 1 }} />
-        <Button label="Search Addr" variant="secondary" onPress={searchAddress} style={{ flex: 1 }} />
-      </View>
-      <Input
-        placeholder="Address or area name..."
-        value={addressQuery}
-        onChangeText={setAddressQuery}
-      />
-      {coords ? (
-        <Text style={styles.coordsText}>
-          Selected: {coords.lat.toFixed(5)}, {coords.lon.toFixed(5)}
-        </Text>
-      ) : null}
-
-      <Input label="ROAD NAME" placeholder="e.g. NH-32 / GST Road" value={roadName} onChangeText={setRoadName} />
-      <Input label="NEARBY LANDMARK" placeholder="e.g. Near Chengalpattu Toll" value={landmark} onChangeText={setLandmark} />
-      <Input
-        label="DESCRIPTION (OPTIONAL)"
-        multiline
-        numberOfLines={3}
-        placeholder="Describe the hazard..."
-        value={description}
-        onChangeText={setDescription}
-        style={styles.textarea}
-      />
-
-      <Text style={styles.sectionLabel}>PHOTOS ({photos.length}/5)</Text>
-      <View style={styles.locRow}>
-        <Button label="Camera" variant="secondary" onPress={() => handlePickPhotos(true)} style={{ flex: 1 }} />
-        <Button label="Gallery" variant="secondary" onPress={() => handlePickPhotos(false)} style={{ flex: 1 }} />
-      </View>
-
-      <View style={styles.photoRow}>
-        {photos.map((p, idx) => (
-          <View key={`${p.uri}-${idx}`} style={styles.photoWrap}>
-            <Image source={{ uri: p.uri }} style={styles.thumb} />
-            <Text style={styles.photoStatus}>{p.status}</Text>
-            <TouchableOpacity
-              style={styles.removeBtn}
-              onPress={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
-            >
-              <Text style={styles.removeText}>✕</Text>
-            </TouchableOpacity>
+        {photos.length > 0 && (
+          <View style={styles.thumbRow}>
+            {photos.map((uri, i) => (
+              <Image key={i} source={{ uri }} style={styles.thumb} />
+            ))}
           </View>
-        ))}
-      </View>
+        )}
 
-      <Button label="Submit Hazard Report" variant="accent" loading={submitting} onPress={handleSubmit} />
-    </ScrollView>
+        <Text style={styles.secLabel}>Hazard type</Text>
+        <View style={styles.catGrid}>
+          {CATEGORIES.map((c) => {
+            const active = category === c.id;
+            return (
+              <TouchableOpacity
+                key={c.id}
+                style={[styles.catTile, active && styles.catTileActive]}
+                onPress={() => setCategory(c.id)}
+              >
+                <Text style={[styles.catTxt, active && styles.catTxtActive]}>{c.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Text style={styles.secLabel}>Severity</Text>
+        <View style={styles.sevTrack}>
+          {(['LOW', 'MEDIUM', 'HIGH'] as const).map((s) => {
+            const active = severity === s;
+            return (
+              <TouchableOpacity
+                key={s}
+                style={[
+                  styles.sevBtn,
+                  active && {
+                    backgroundColor:
+                      s === 'HIGH' ? BrandColors.danger : s === 'MEDIUM' ? BrandColors.accent : BrandColors.primary,
+                  },
+                ]}
+                onPress={() => setSeverity(s)}
+              >
+                <Text style={[styles.sevTxt, active && { color: '#FFFFFF' }]}>
+                  {s.charAt(0) + s.slice(1).toLowerCase()}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Button
+          label="Submit report"
+          variant="primary"
+          loading={submitting}
+          onPress={handleSubmit}
+          style={styles.submitBtn}
+        />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BrandColors.background },
-  content: { padding: Spacing.lg, paddingTop: 56, gap: Spacing.sm, paddingBottom: 40 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { ...Typography.h1 },
-  myReportsLink: { fontSize: 13, fontWeight: '700', color: BrandColors.primary },
-  noticeText: { ...Typography.body, color: BrandColors.secondary },
-  sectionLabel: { ...Typography.caption, letterSpacing: 0.8, marginTop: 6 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  locRow: { flexDirection: 'row', gap: Spacing.sm },
-  coordsText: { ...Typography.caption, ...Typography.tabular, color: BrandColors.success },
-  textarea: { minHeight: 88, textAlignVertical: 'top' },
-  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginVertical: 6 },
-  photoWrap: { width: 84, alignItems: 'center' },
-  thumb: { width: 80, height: 80, borderRadius: Radii.sm },
-  photoStatus: { fontSize: 10, color: BrandColors.secondary, marginTop: 2 },
-  removeBtn: {
+  mapPreview: { height: '26%', position: 'relative' },
+  centerPin: {
     position: 'absolute',
-    top: -6,
-    right: -2,
-    backgroundColor: BrandColors.danger,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    top: '50%',
+    left: '50%',
+    marginLeft: -12,
+    marginTop: -28,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  removeText: { color: BrandColors.white, fontSize: 11, fontWeight: '800' },
+  pinHead: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: BrandColors.primary,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+  },
+  pinTip: {
+    width: 4,
+    height: 8,
+    backgroundColor: BrandColors.primary,
+    marginTop: -2,
+  },
+  sheet: {
+    flex: 1,
+    backgroundColor: BrandColors.surfaceElevated,
+    borderTopLeftRadius: Radii.lg,
+    borderTopRightRadius: Radii.lg,
+    marginTop: -16,
+  },
+  sheetContent: { padding: Spacing.lg, paddingBottom: 32 },
+  addrTitle: { ...Typography.h2 },
+  addrSub: { ...Typography.caption, ...Typography.tabular, marginTop: 2, marginBottom: Spacing.md },
+  photoBtns: { flexDirection: 'row', gap: 12, marginBottom: Spacing.md },
+  photoBox: {
+    flex: 1,
+    height: 76,
+    borderRadius: Radii.md,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#CBD5E1',
+    backgroundColor: '#F8FAFC',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cameraBox: { borderColor: BrandColors.primary, backgroundColor: '#F0F9FA' },
+  cameraTxt: { color: BrandColors.primary, fontWeight: '700', fontSize: 13 },
+  galleryTxt: { color: BrandColors.secondary, fontWeight: '700', fontSize: 13 },
+  thumbRow: { flexDirection: 'row', gap: 8, marginBottom: Spacing.md },
+  thumb: { width: 52, height: 52, borderRadius: Radii.sm },
+  secLabel: { fontSize: 14, fontWeight: '700', color: BrandColors.ink, marginBottom: 10, marginTop: 6 },
+  catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: Spacing.md },
+  catTile: {
+    width: '23%',
+    minHeight: 54,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: BrandColors.border,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 4,
+  },
+  catTileActive: { backgroundColor: '#102026', borderColor: '#102026' },
+  catTxt: { fontSize: 11, fontWeight: '600', color: BrandColors.ink, textAlign: 'center' },
+  catTxtActive: { color: '#FFFFFF' },
+  sevTrack: {
+    flexDirection: 'row',
+    backgroundColor: '#F1F5F9',
+    borderRadius: Radii.md,
+    padding: 4,
+    marginBottom: Spacing.lg,
+  },
+  sevBtn: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: Radii.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sevTxt: { fontSize: 13, fontWeight: '700', color: BrandColors.ink },
+  submitBtn: { borderRadius: Radii.md },
 });

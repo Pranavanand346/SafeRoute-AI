@@ -16,6 +16,7 @@ from app.services.route_matcher import (
 )
 from app.services.route_optimizer import compare_routes, score_route
 from app.services.routing_service import fetch_osrm_routes
+from app.services.traffic_service import fetch_tomtom_traffic_route
 from app.services.weather_service import fetch_live_weather
 
 router = APIRouter(tags=["Navigation & Weather"])
@@ -39,6 +40,14 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=502, detail=f"Routing service unavailable: {exc}")
 
     weather = await fetch_live_weather(payload.origin_lat, payload.origin_lon)
+    tomtom_route = await fetch_tomtom_traffic_route(
+        payload.origin_lat, payload.origin_lon, payload.dest_lat, payload.dest_lon
+    )
+    traffic = (
+        {"traffic_available": True, "status": tomtom_route["status"], "traffic_geojson": tomtom_route["traffic_geojson"]}
+        if tomtom_route
+        else {"traffic_available": False, "status": "Traffic unavailable", "traffic_geojson": None}
+    )
     db_segs = [
         {
             "id": s.id,
@@ -139,6 +148,7 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
     return {
         "vehicle_category": payload.vehicle_category,
         "weather_context": weather,
+        "traffic_context": traffic,
         "recommended_route_index": comparison["recommended_route_index"],
         "note": comparison["note"],
         "routes": comparison["routes"],

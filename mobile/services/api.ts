@@ -133,6 +133,8 @@ export const api = {
   getMyReports: () => request<Array<any>>('/reports/mine'),
   confirmReport: (reportId: number) =>
     request(`/reports/${reportId}/confirm`, { method: 'POST' }),
+  dismissReport: (reportId: number) =>
+    request(`/reports/${reportId}/dismiss`, { method: 'POST' }),
   uploadHazardPhoto: async (uri: string): Promise<{ object_key: string; signed_url: string }> => {
     const token = await getToken();
     const form = new FormData();
