@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { BrandColors, Card3DShadow, Radii, Spacing } from '../../constants/theme';
+import { BrandColors, Elevation, Radii, Spacing, Typography } from '../../constants/theme';
 import { api } from '../../services/api';
 import { useNavigationState } from '../../context/NavigationContext';
+import { MapLibreView } from '../../components/MapLibreView';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { vehicle } = useNavigationState();
-  const [userName, setUserName] = useState<string>('Rider');
-  const [gpsText, setGpsText] = useState<string>('Checking GPS...');
-  const [journeys, setJourneys] = useState<any[]>([]);
+  const [coords, setCoords] = useState({ lat: 12.6819, lon: 79.9888 });
+  const [gpsText, setGpsText] = useState('Locating...');
+  const [hazards, setHazards] = useState<any[]>([]);
 
   useEffect(() => {
-    api.getMe().then((u) => setUserName(u.full_name.split(' ')[0])).catch(() => {});
-    api.getJourneys().then(setJourneys).catch(() => setJourneys([]));
+    api.getReports().then(setHazards).catch(() => setHazards([]));
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
@@ -24,7 +26,8 @@ export default function HomeScreen() {
       }
       try {
         const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-        setGpsText(`GPS Active (${loc.coords.latitude.toFixed(3)}, ${loc.coords.longitude.toFixed(3)})`);
+        setCoords({ lat: loc.coords.latitude, lon: loc.coords.longitude });
+        setGpsText('Live GPS');
       } catch {
         setGpsText('GPS unavailable');
       }
@@ -32,130 +35,102 @@ export default function HomeScreen() {
   }, []);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
+    <View style={styles.container}>
+      <MapLibreView centerLat={coords.lat} centerLon={coords.lon} hazards={hazards} />
+
+      <View style={[styles.topBar, Elevation.floating]}>
         <View>
           <Text style={styles.brand}>SAFEROUTE AI</Text>
-          <Text style={styles.greeting}>Hello, {userName}</Text>
+          <Text style={styles.gps}>{gpsText} • {vehicle.replace('_', ' ')}</Text>
         </View>
         <TouchableOpacity style={styles.profileBtn} onPress={() => router.push('/(tabs)/profile')}>
-          <Text style={styles.profileText}>{userName[0]?.toUpperCase() || 'R'}</Text>
+          <Text style={styles.profileText}>Me</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.gpsCard, Card3DShadow]}>
-        <Text style={styles.gpsLabel}>{gpsText}</Text>
-        <Text style={styles.vehicleLabel}>Active Vehicle: {vehicle.replace('_', ' ').toUpperCase()}</Text>
-      </View>
+      <Card elevated style={styles.sheet}>
+        <TouchableOpacity
+          style={styles.searchBar}
+          onPress={() => router.push('/(tabs)/plan')}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.searchText}>Search destination...</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity style={[styles.searchBar, Card3DShadow]} onPress={() => router.push('/(tabs)/plan')}>
-        <Text style={styles.searchPlaceholder}>Where are you heading? Search destination...</Text>
-      </TouchableOpacity>
+        <Button
+          label="Plan Safe Route"
+          variant="primary"
+          onPress={() => router.push('/(tabs)/plan')}
+        />
 
-      <Text style={styles.sectionTitle}>QUICK ACTIONS</Text>
-      <View style={styles.grid}>
-        {[
-          { title: 'Plan Journey', sub: 'Risk-aware routes', route: '/(tabs)/plan', accent: BrandColors.electricLime },
-          { title: 'Report Hazard', sub: 'Potholes & flooding', route: '/(tabs)/report', accent: BrandColors.brightCyan },
-          { title: 'My Vehicles', sub: 'Switch or add', route: '/(tabs)/vehicles', accent: BrandColors.softLavender },
-          { title: 'History', sub: `${journeys.length} saved trips`, route: '/(tabs)/history', accent: BrandColors.icyBlue },
-        ].map((item) => (
-          <TouchableOpacity
-            key={item.title}
-            style={[styles.actionCard, Card3DShadow]}
-            onPress={() => router.push(item.route as any)}
-          >
-            <Text style={[styles.actionTitle, { color: item.accent }]}>{item.title}</Text>
-            <Text style={styles.actionSub}>{item.sub}</Text>
+        <View style={styles.quickRow}>
+          <TouchableOpacity style={styles.quickLink} onPress={() => router.push('/(tabs)/report')}>
+            <Text style={styles.quickText}>Report Hazard</Text>
           </TouchableOpacity>
-        ))}
-      </View>
-
-      <Text style={styles.sectionTitle}>RECENT JOURNEYS</Text>
-      {journeys.length === 0 ? (
-        <View style={[styles.emptyCard, Card3DShadow]}>
-          <Text style={styles.emptyText}>No saved journeys yet. Plan a route to get started.</Text>
+          <TouchableOpacity style={styles.quickLink} onPress={() => router.push('/(tabs)/vehicles')}>
+            <Text style={styles.quickText}>Vehicles</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.quickLink} onPress={() => router.push('/(tabs)/history')}>
+            <Text style={styles.quickText}>History</Text>
+          </TouchableOpacity>
         </View>
-      ) : (
-        journeys.slice(0, 3).map((j) => (
-          <View key={j.id} style={[styles.journeyCard, Card3DShadow]}>
-            <Text style={styles.journeyTitle}>
-              Trip #{j.id} • {new Date(j.started_at).toLocaleDateString()}
-            </Text>
-            <Text style={styles.journeySub}>
-              {j.selected_route_summary?.distance_km ? `${j.selected_route_summary.distance_km} km` : 'Saved route'}
-            </Text>
-          </View>
-        ))
-      )}
-    </ScrollView>
+      </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BrandColors.midnightTeal },
-  content: { padding: Spacing.lg, paddingTop: 56 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg },
-  brand: { color: BrandColors.electricLime, fontSize: 12, fontWeight: '900', letterSpacing: 1.5 },
-  greeting: { color: BrandColors.textLight, fontSize: 28, fontWeight: '900', marginTop: 2 },
-  profileBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: BrandColors.surfaceCard,
+  container: { flex: 1, backgroundColor: BrandColors.background },
+  topBar: {
+    position: 'absolute',
+    top: 48,
+    left: Spacing.md,
+    right: Spacing.md,
+    backgroundColor: BrandColors.surface,
+    borderRadius: Radii.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 12,
     borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
+    borderColor: BrandColors.border,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  brand: { fontSize: 12, fontWeight: '800', color: BrandColors.primary, letterSpacing: 1 },
+  gps: { ...Typography.caption, marginTop: 2, textTransform: 'capitalize' },
+  profileBtn: {
+    minWidth: 48,
+    minHeight: 48,
+    borderRadius: Radii.pill,
+    backgroundColor: BrandColors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: BrandColors.border,
+  },
+  profileText: { fontSize: 13, fontWeight: '700', color: BrandColors.ink },
+  sheet: {
+    position: 'absolute',
+    bottom: Spacing.md,
+    left: Spacing.md,
+    right: Spacing.md,
+    gap: Spacing.sm,
+  },
+  searchBar: {
+    minHeight: 48,
+    backgroundColor: BrandColors.surfaceElevated,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: BrandColors.border,
+    paddingHorizontal: Spacing.md,
     justifyContent: 'center',
   },
-  profileText: { color: BrandColors.electricLime, fontWeight: '900', fontSize: 16 },
-  gpsCard: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    marginBottom: Spacing.md,
+  searchText: { fontSize: 14, color: BrandColors.secondary, fontWeight: '600' },
+  quickRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 4,
   },
-  gpsLabel: { color: BrandColors.brightCyan, fontSize: 12, fontWeight: '700' },
-  vehicleLabel: { color: BrandColors.icyBlue, fontSize: 13, fontWeight: '800', marginTop: 4 },
-  searchBar: {
-    backgroundColor: BrandColors.surfaceDark,
-    padding: Spacing.md,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: BrandColors.electricLime,
-    marginBottom: Spacing.lg,
-  },
-  searchPlaceholder: { color: BrandColors.icyBlue, fontSize: 14, fontWeight: '600' },
-  sectionTitle: { color: BrandColors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginBottom: Spacing.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: Spacing.lg },
-  actionCard: {
-    width: '48%',
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-  },
-  actionTitle: { fontSize: 15, fontWeight: '800' },
-  actionSub: { color: BrandColors.textMuted, fontSize: 12, marginTop: 4 },
-  emptyCard: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-  },
-  emptyText: { color: BrandColors.textMuted, fontSize: 13 },
-  journeyCard: {
-    backgroundColor: BrandColors.surfaceCard,
-    padding: Spacing.md,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: BrandColors.borderGlow,
-    marginBottom: Spacing.sm,
-  },
-  journeyTitle: { color: BrandColors.textLight, fontSize: 14, fontWeight: '700' },
-  journeySub: { color: BrandColors.brightCyan, fontSize: 12, marginTop: 2 },
+  quickLink: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8 },
+  quickText: { fontSize: 13, fontWeight: '700', color: BrandColors.primary },
 });

@@ -110,7 +110,15 @@ class HazardReport(Base):
     segment_id = Column(Integer, ForeignKey("road_segments.id", ondelete="SET NULL"), nullable=True, index=True)
     category = Column(String(64), nullable=False)
     description = Column(Text, nullable=True)
+    road_name = Column(String(255), nullable=True)
+    landmark = Column(String(255), nullable=True)
+    address = Column(String(512), nullable=True)
+    severity = Column(String(16), nullable=False, default="MEDIUM")
     image_url = Column(String(512), nullable=True)
+    photo_urls = Column(JSON, nullable=True)
+    idempotency_key = Column(String(64), unique=True, nullable=True, index=True)
+    confirmations_count = Column(Integer, nullable=False, default=0)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
     status = Column(String(20), nullable=False, default="pending", index=True)  # pending | verified | rejected | resolved | expired
     latitude = Column(Float, nullable=False)
     longitude = Column(Float, nullable=False)
@@ -164,6 +172,15 @@ class AuditLog(Base):
     action = Column(String(64), nullable=False)
     entity_type = Column(String(64), nullable=False)
     entity_id = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class HazardConfirmation(Base):
+    __tablename__ = "hazard_confirmations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    report_id = Column(Integer, ForeignKey("hazard_reports.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 

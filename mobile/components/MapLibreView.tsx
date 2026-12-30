@@ -41,6 +41,10 @@ export function MapLibreView({
   const webViewRef = useRef<WebView | null>(null);
   const initialHtmlRef = useRef<string | null>(null);
 
+  const styleUrl =
+    process.env.EXPO_PUBLIC_MAP_STYLE_URL ||
+    'https://tiles.openfreemap.org/styles/liberty';
+
   if (!initialHtmlRef.current) {
     initialHtmlRef.current = `
 <!DOCTYPE html>
@@ -50,7 +54,7 @@ export function MapLibreView({
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
-    body, html, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #071E24; }
+    body, html, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #ECE8DF; }
   </style>
 </head>
 <body>
@@ -58,21 +62,10 @@ export function MapLibreView({
   <script>
     const map = new maplibregl.Map({
       container: 'map',
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '© OpenStreetMap contributors'
-          }
-        },
-        layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
-      },
+      style: '${styleUrl}',
       center: [${centerLon}, ${centerLat}],
-      zoom: 13,
-      pitch: 0,
+      zoom: 14,
+      pitch: 45,
       bearing: 0
     });
 

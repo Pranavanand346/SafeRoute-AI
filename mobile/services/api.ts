@@ -117,6 +117,12 @@ export const api = {
   submitReport: (payload: {
     category: string;
     description?: string;
+    road_name?: string;
+    landmark?: string;
+    address?: string;
+    severity?: string;
+    photo_urls?: string[];
+    idempotency_key?: string;
     latitude: number;
     longitude: number;
   }) =>
@@ -124,4 +130,26 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getMyReports: () => request<Array<any>>('/reports/mine'),
+  confirmReport: (reportId: number) =>
+    request(`/reports/${reportId}/confirm`, { method: 'POST' }),
+  uploadHazardPhoto: async (uri: string): Promise<{ object_key: string; signed_url: string }> => {
+    const token = await getToken();
+    const form = new FormData();
+    form.append('file', {
+      uri,
+      name: 'hazard.jpg',
+      type: 'image/jpeg',
+    } as any);
+    const res = await fetch(`${API_BASE_URL}/reports/upload-photo`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || `Photo upload failed (${res.status})`);
+    }
+    return res.json();
+  },
 };

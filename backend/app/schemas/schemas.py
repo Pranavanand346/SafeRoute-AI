@@ -56,6 +56,12 @@ class MLInferenceRequest(BaseModel):
 class HazardReportCreate(BaseModel):
     category: str = Field(min_length=2, max_length=64)
     description: Optional[str] = None
+    road_name: Optional[str] = None
+    landmark: Optional[str] = None
+    address: Optional[str] = None
+    severity: Literal["LOW", "MEDIUM", "HIGH"] = "MEDIUM"
+    photo_urls: Optional[List[str]] = Field(default=None, max_length=5)
+    idempotency_key: Optional[str] = Field(default=None, max_length=64)
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     segment_id: Optional[int] = None
