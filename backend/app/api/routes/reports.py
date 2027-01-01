@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
@@ -10,6 +11,7 @@ from app.db.models import (
     AuditLog,
     HazardConfirmation,
     HazardReport,
+    IS_POSTGRES,
     RoadSegment,
     User,
     VerificationRecord,
@@ -91,7 +93,11 @@ def submit_report(
 
     seg_id = payload.segment_id
     if seg_id is None:
-        db_segs = [{"id": s.id, "geom": _geom_to_wkt(s.geom)} for s in db.query(RoadSegment).all()]
+        geom_expr = func.ST_AsText(RoadSegment.geom).label("geom_wkt") if IS_POSTGRES else RoadSegment.geom.label("geom_wkt")
+        db_segs = [
+            {"id": row.id, "geom": row.geom_wkt or ""}
+            for row in db.query(RoadSegment.id, geom_expr).all()
+        ]
         seg_id = find_nearest_segment(payload.latitude, payload.longitude, db_segs)
 
     hrs = EXPIRY_HOURS.get(payload.category.lower(), 24 * 7)

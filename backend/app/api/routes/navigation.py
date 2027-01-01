@@ -5,11 +5,12 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 logger = logging.getLogger(__name__)
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.db.database import get_db
-from app.db.models import HazardReport, Journey, RoadSegment, User
+from app.db.models import HazardReport, IS_POSTGRES, Journey, RoadSegment, User
 from app.schemas.schemas import JourneyStartRequest, RoutePlanRequest
 from app.services.risk_engine import assess_road_segment
 from app.services.route_matcher import (
@@ -63,19 +64,30 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
         if tomtom_route
         else {"traffic_available": False, "status": "Traffic unavailable", "traffic_geojson": None}
     )
+    geom_expr = func.ST_AsText(RoadSegment.geom).label("geom_wkt") if IS_POSTGRES else RoadSegment.geom.label("geom_wkt")
     db_segs = [
         {
-            "id": s.id,
-            "name": s.name,
-            "highway_type": s.highway_type,
-            "surface": s.surface,
-            "lanes": s.lanes,
-            "width_m": s.width_m,
-            "is_bridge": s.is_bridge,
-            "curvature_score": s.curvature_score,
-            "geom": _geom_to_wkt(s.geom),
+            "id": row.id,
+            "name": row.name,
+            "highway_type": row.highway_type,
+            "surface": row.surface,
+            "lanes": row.lanes,
+            "width_m": row.width_m,
+            "is_bridge": row.is_bridge,
+            "curvature_score": row.curvature_score,
+            "geom": row.geom_wkt or "",
         }
-        for s in db.query(RoadSegment).all()
+        for row in db.query(
+            RoadSegment.id,
+            RoadSegment.name,
+            RoadSegment.highway_type,
+            RoadSegment.surface,
+            RoadSegment.lanes,
+            RoadSegment.width_m,
+            RoadSegment.is_bridge,
+            RoadSegment.curvature_score,
+            geom_expr,
+        ).all()
     ]
     all_hazards = [
         {
