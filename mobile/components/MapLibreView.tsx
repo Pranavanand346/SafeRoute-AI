@@ -103,8 +103,11 @@ export function MapLibreView({
 
       if (payload.route) {
         const routeFeature = { type: 'Feature', properties: {}, geometry: payload.route };
+        const hasTraffic = !!(payload.traffic && payload.traffic.features);
+        const baseColor = hasTraffic ? '#2F8FD8' : '#F05A14';
         if (map.getSource('route')) {
           map.getSource('route').setData(routeFeature);
+          map.setPaintProperty('route-line', 'line-color', baseColor);
         } else {
           map.addSource('route', { type: 'geojson', data: routeFeature });
           map.addLayer({
@@ -119,7 +122,7 @@ export function MapLibreView({
             type: 'line',
             source: 'route',
             layout: { 'line-cap': 'butt', 'line-join': 'miter' },
-            paint: { 'line-color': '#F05A14', 'line-width': 5 }
+            paint: { 'line-color': baseColor, 'line-width': 5 }
           });
         }
         const coords = payload.route.coordinates || [];
@@ -167,10 +170,10 @@ export function MapLibreView({
               'line-width': 6,
               'line-color': [
                 'match', ['get', 'traffic_level'],
-                'clear', '#9CCFE3',
-                'slow', '#EAB308',
-                'heavy', '#DC2626',
-                '#F05A14'
+                'clear', '#2F8FD8',
+                'slow', '#F5B000',
+                'heavy', '#D92D20',
+                '#2F8FD8'
               ]
             }
           });
