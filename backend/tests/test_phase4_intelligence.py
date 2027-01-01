@@ -188,3 +188,36 @@ def test_safer_alternative_avoids_verified_hazards():
     assert comp["recommended_route_index"] == 1
     assert r0["verified_hazard_count"] == 2
     assert r1["verified_hazard_count"] == 0
+
+
+def test_routes_plan_empty_traffic_features_sets_false(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    import app.api.routes.navigation as nav_mod
+
+    async def fake_osrm(*a, **kw):
+        return [{"route_index": 0, "distance_km": 5.0, "duration_min": 8.0, "geometry": {"type": "LineString", "coordinates": [[79.98, 12.68], [79.99, 12.69]]}}]
+
+    async def fake_weather(*a, **kw):
+        return {"is_live": False, "condition": "Unknown"}
+
+    async def fake_tomtom_empty(*a, **kw):
+        return {
+            "valid_features": 0,
+            "traffic_available": False,
+            "status": "No traffic delay data returned",
+            "duration_min": 8.0,
+            "traffic_geojson": {"type": "FeatureCollection", "features": []},
+        }
+
+    monkeypatch.setattr(nav_mod, "fetch_osrm_routes", fake_osrm)
+    monkeypatch.setattr(nav_mod, "fetch_live_weather", fake_weather)
+    monkeypatch.setattr(nav_mod, "fetch_tomtom_traffic_route", fake_tomtom_empty)
+
+    client = TestClient(app)
+    r = client.post("/api/v1/routes/plan", json={"origin_lat": 12.68, "origin_lon": 79.98, "dest_lat": 12.69, "dest_lon": 79.99, "vehicle_category": "car"})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["traffic_context"]["traffic_available"] is False
+    assert d["traffic_context"]["status"] == "No traffic delay data returned"
+    assert d["routes"][0]["traffic_aware"] is False

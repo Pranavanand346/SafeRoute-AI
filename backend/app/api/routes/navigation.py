@@ -59,8 +59,17 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
     tomtom_route = await fetch_tomtom_traffic_route(
         payload.origin_lat, payload.origin_lon, payload.dest_lat, payload.dest_lon
     )
+    has_live_traffic = bool(
+        tomtom_route
+        and tomtom_route.get("traffic_available")
+        and len((tomtom_route.get("traffic_geojson") or {}).get("features", [])) > 0
+    )
     traffic = (
-        {"traffic_available": True, "status": tomtom_route["status"], "traffic_geojson": tomtom_route["traffic_geojson"]}
+        {
+            "traffic_available": has_live_traffic,
+            "status": tomtom_route["status"],
+            "traffic_geojson": tomtom_route["traffic_geojson"],
+        }
         if tomtom_route
         else {"traffic_available": False, "status": "Traffic unavailable", "traffic_geojson": None}
     )
@@ -105,7 +114,7 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
 
     scored_routes = []
     for r in routes:
-        if tomtom_route and r.get("route_index") == 0:
+        if has_live_traffic and r.get("route_index") == 0:
             r["duration_min"] = tomtom_route["duration_min"]
             r["traffic_aware"] = True
         else:
