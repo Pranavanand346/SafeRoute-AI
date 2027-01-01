@@ -1,7 +1,10 @@
 """Routing, weather, and journey management routes."""
 
+import logging
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
+
+logger = logging.getLogger(__name__)
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -125,6 +128,8 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
         for h in all_hazards:
             if h["status"] in {"rejected", "resolved", "expired"}:
                 continue
+            if h["latitude"] is None or h["longitude"] is None:
+                continue
             dist_m = point_to_polyline_min_dist_m(h["latitude"], h["longitude"], coords)
             if h["segment_id"] in matched_seg_ids or dist_m <= 75.0:
                 route_hazards.append({
@@ -138,6 +143,12 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
                     "distance_from_route_m": dist_m,
                     "reported_at": h["created_at"],
                 })
+        logger.info(
+            "Route %s hazards: total_db=%d matched_within_75m=%d",
+            r.get("route_index"),
+            len(all_hazards),
+            len(route_hazards),
+        )
 
         scored = score_route(r, assessments)
         scored["matched_segment_count"] = match["matched_segment_count"]

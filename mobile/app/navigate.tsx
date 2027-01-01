@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, Vibration, View } from 'react-native';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BrandColors, Fonts, Typography } from '../constants/theme';
 import { useNavigationState } from '../context/NavigationContext';
 import { api } from '../services/api';
@@ -11,6 +12,7 @@ import { MapLibreView } from '../components/MapLibreView';
 
 export default function ActiveNavigationScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const {
     voiceEnabled,
     plannedRoutes,
@@ -68,15 +70,18 @@ export default function ActiveNavigationScreen() {
     };
   }, []);
 
-  const hazards = (route?.matched_hazards || []).filter(
-    (h: any) => !dismissedIds[h.id] && h.verification_status === 'verified'
+  const mapHazards = (route?.matched_hazards || []).filter(
+    (h: any) =>
+      !dismissedIds[h.id] &&
+      (h.verification_status === 'verified' || h.verification_status === 'pending')
   );
+  const verifiedHazards = mapHazards.filter((h: any) => h.verification_status === 'verified');
 
   const upcomingHazard = getUpcomingHazardAlongRoute(
     coords.lat,
     coords.lon,
     route?.geometry?.coordinates || [],
-    hazards,
+    verifiedHazards,
     hazardLeadMeters
   );
 
@@ -160,7 +165,7 @@ export default function ActiveNavigationScreen() {
           routeGeoJson={route?.geometry}
           segmentsGeoJson={route?.matched_segments_geojson}
           trafficGeoJson={trafficContext?.traffic_geojson}
-          hazards={hazards}
+          hazards={mapHazards}
         />
       </View>
 
@@ -202,7 +207,7 @@ export default function ActiveNavigationScreen() {
         </View>
       )}
 
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View>
           <Text style={styles.etaBig}>
             {remainingMetrics ? `${remainingMetrics.min} MIN` : 'ACTIVE'}
@@ -215,7 +220,7 @@ export default function ActiveNavigationScreen() {
               ? 'LIVE TRAFFIC'
               : 'ESTIMATE WITHOUT TRAFFIC'}
           </Text>
-          {hazards.length === 0 && (
+          {verifiedHazards.length === 0 && (
             <Text style={styles.etaSub}>NO VERIFIED HAZARDS ON THIS ROUTE</Text>
           )}
         </View>
