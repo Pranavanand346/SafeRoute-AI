@@ -84,9 +84,12 @@ async def fetch_tomtom_traffic_route(
             traffic_geojson = build_traffic_sections_geojson(
                 coords_lonlat, r0.get("sections", [])
             )
+            valid_features = len(traffic_geojson["features"])
+            traffic_available = valid_features > 0
             out = {
-                "traffic_available": True,
-                "status": "Live TomTom traffic",
+                "valid_features": valid_features,
+                "traffic_available": traffic_available,
+                "status": "Live TomTom traffic" if traffic_available else "No traffic delay data returned",
                 "distance_km": round(summary.get("lengthInMeters", 0) / 1000.0, 2),
                 "duration_min": round(summary.get("travelTimeInSeconds", 0) / 60.0, 1),
                 "geometry": {"type": "LineString", "coordinates": coords_lonlat},
