@@ -25,6 +25,18 @@ from app.services.weather_service import fetch_live_weather
 router = APIRouter(tags=["Navigation & Weather"])
 
 
+def _geom_to_wkt(geom) -> str:
+    if geom is None:
+        return ""
+    if isinstance(geom, str):
+        return geom
+    try:
+        from geoalchemy2.shape import to_shape
+        return to_shape(geom).wkt
+    except Exception:
+        return str(geom)
+
+
 @router.get("/weather")
 async def get_weather(
     lat: float = Query(..., ge=-90, le=90),
@@ -61,7 +73,7 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
             "width_m": s.width_m,
             "is_bridge": s.is_bridge,
             "curvature_score": s.curvature_score,
-            "geom": s.geom,
+            "geom": _geom_to_wkt(s.geom),
         }
         for s in db.query(RoadSegment).all()
     ]
@@ -150,7 +162,7 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
             len(route_hazards),
         )
 
-        scored = score_route(r, assessments)
+        scored = score_route(r, assessments, matched_hazards=route_hazards)
         scored["matched_segment_count"] = match["matched_segment_count"]
         scored["coverage_status"] = match["coverage_status"]
         scored["matched_segments_geojson"] = {

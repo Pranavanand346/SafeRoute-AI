@@ -18,6 +18,18 @@ from app.schemas.schemas import HazardReportCreate, HazardVerifyRequest
 from app.services.route_matcher import find_nearest_segment
 from app.services.storage_service import get_signed_photo_url, upload_hazard_photo
 
+
+def _geom_to_wkt(geom) -> str:
+    if geom is None:
+        return ""
+    if isinstance(geom, str):
+        return geom
+    try:
+        from geoalchemy2.shape import to_shape
+        return to_shape(geom).wkt
+    except Exception:
+        return str(geom)
+
 router = APIRouter(tags=["Hazard Reports & Admin"])
 
 EXPIRY_HOURS = {
@@ -79,7 +91,7 @@ def submit_report(
 
     seg_id = payload.segment_id
     if seg_id is None:
-        db_segs = [{"id": s.id, "geom": s.geom} for s in db.query(RoadSegment).all()]
+        db_segs = [{"id": s.id, "geom": _geom_to_wkt(s.geom)} for s in db.query(RoadSegment).all()]
         seg_id = find_nearest_segment(payload.latitude, payload.longitude, db_segs)
 
     hrs = EXPIRY_HOURS.get(payload.category.lower(), 24 * 7)

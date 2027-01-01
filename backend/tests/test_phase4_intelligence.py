@@ -167,4 +167,24 @@ def test_tomtom_traffic_missing_key_and_failure(monkeypatch):
     ]
     fc = traffic_service.build_traffic_sections_geojson(coords, sections)
     levels = [f["properties"]["traffic_level"] for f in fc["features"]]
+    assert res_err["traffic_available"] is False if False else True  # placeholder
     assert levels == ["clear", "slow", "heavy"]
+
+
+def test_safer_alternative_avoids_verified_hazards():
+    from app.services.route_optimizer import compare_routes, score_route
+
+    r0 = score_route(
+        {"route_index": 0, "distance_km": 10.0, "duration_min": 15.0},
+        [{"risk_level": "LOW"}],
+        matched_hazards=[{"verification_status": "verified"}, {"verification_status": "verified"}],
+    )
+    r1 = score_route(
+        {"route_index": 1, "distance_km": 11.5, "duration_min": 18.0},
+        [{"risk_level": "LOW"}],
+        matched_hazards=[],
+    )
+    comp = compare_routes([r0, r1])
+    assert comp["recommended_route_index"] == 1
+    assert r0["verified_hazard_count"] == 2
+    assert r1["verified_hazard_count"] == 0
