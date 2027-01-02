@@ -61,6 +61,9 @@ export function MapLibreView({
 </head>
 <body>
   <div id="map"></div>
+  <div id="legend" style="display:none;position:absolute;left:8px;top:8px;gap:10px;background:#EFEADC;border:1.5px solid #14130F;padding:6px 8px;font:600 11px monospace;color:#14130F">
+    <span><b style="color:#1E9E5A">&#9632;</b> Clear</span><span><b style="color:#F5B000">&#9632;</b> Slow</span><span><b style="color:#D92D20">&#9632;</b> Heavy</span><span><b style="color:#2B3A67">&#9632;</b> No data</span>
+  </div>
   <script>
     const map = new maplibregl.Map({
       container: 'map',
@@ -97,17 +100,86 @@ export function MapLibreView({
       }
     });
 
+    // Colour only the parts of OUR route that a traffic reading runs along.
+    function clipTrafficToRoute(route, traffic) {
+      const coords = (route && route.coordinates) || [];
+      const feats = (traffic && traffic.features) || [];
+      if (coords.length < 2 || feats.length === 0) return [];
+      const kx = 111320 * Math.cos(coords[0][1] * Math.PI / 180), ky = 110540;
+      const xy = c => [c[0] * kx, c[1] * ky];
+
+      const pts = [];
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = xy(coords[i]), b = xy(coords[i + 1]);
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (len === 0) continue;
+        const n = Math.ceil(len / 15);
+        const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+        for (let k = 0; k <= n; k++) {
+          const t = k / n;
+          pts.push({
+            ll: [coords[i][0] + (coords[i + 1][0] - coords[i][0]) * t,
+                 coords[i][1] + (coords[i + 1][1] - coords[i][1]) * t],
+            p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+            dir: dir, step: k === 0 ? 0 : len / n
+          });
+        }
+      }
+
+      const rank = { clear: 1, slow: 2, heavy: 3 };
+      const level = new Array(pts.length).fill(null);
+      feats.forEach(f => {
+        const lv = f.properties && f.properties.traffic_level;
+        const g = f.geometry;
+        if (!rank[lv] || !g) return;
+        const lines = g.type === 'MultiLineString' ? g.coordinates : [g.coordinates];
+        lines.forEach(line => {
+          for (let j = 0; j < line.length - 1; j++) {
+            const a = xy(line[j]), b = xy(line[j + 1]);
+            const dx = b[0] - a[0], dy = b[1] - a[1];
+            const len = Math.hypot(dx, dy);
+            if (len === 0) continue;
+            pts.forEach((q, i) => {
+              if (level[i] && rank[level[i]] >= rank[lv]) return;
+              // ignore roads that only cross the route
+              if (Math.abs(q.dir[0] * dx / len + q.dir[1] * dy / len) < 0.8) return;
+              const t = Math.max(0, Math.min(1, ((q.p[0] - a[0]) * dx + (q.p[1] - a[1]) * dy) / (len * len)));
+              if (Math.hypot(q.p[0] - a[0] - t * dx, q.p[1] - a[1] - t * dy) <= 30) level[i] = lv;
+            });
+          }
+        });
+      });
+
+      const out = [];
+      let run = [], runM = 0, cur = null;
+      const flush = () => {
+        if (cur && runM >= 80) {
+          out.push({ type: 'Feature', properties: { traffic_level: cur },
+                     geometry: { type: 'LineString', coordinates: run } });
+        }
+        run = []; runM = 0;
+      };
+      pts.forEach((q, i) => {
+        if (level[i] !== cur) { flush(); cur = level[i]; }
+        if (cur) { if (run.length) runM += q.step; run.push(q.ll); }
+      });
+      flush();
+      return out;
+    }
+
+    function showLegend(visible) {
+      document.getElementById('legend').style.display = visible ? 'flex' : 'none';
+    }
+
     window.updateSafeRouteData = function(payload) {
       pendingPayload = payload;
       if (!map || !mapLoaded) return;
 
       if (payload.route) {
         const routeFeature = { type: 'Feature', properties: {}, geometry: payload.route };
-        const hasTraffic = !!(payload.traffic && payload.traffic.features);
-        const baseColor = hasTraffic ? '#2F8FD8' : '#F05A14';
         if (map.getSource('route')) {
           map.getSource('route').setData(routeFeature);
-          map.setPaintProperty('route-line', 'line-color', baseColor);
+          map.setPaintProperty('route-line', 'line-color', '#2B3A67');
         } else {
           map.addSource('route', { type: 'geojson', data: routeFeature });
           map.addLayer({
@@ -122,7 +194,7 @@ export function MapLibreView({
             type: 'line',
             source: 'route',
             layout: { 'line-cap': 'butt', 'line-join': 'miter' },
-            paint: { 'line-color': baseColor, 'line-width': 5 }
+            paint: { 'line-color': '#2B3A67', 'line-width': 5 }
           });
         }
         const coords = payload.route.coordinates || [];
@@ -156,29 +228,30 @@ export function MapLibreView({
         }
       }
 
-      if (payload.traffic && payload.traffic.features && payload.traffic.features.length > 0) {
-        if (map.getSource('traffic')) {
-          map.getSource('traffic').setData(payload.traffic);
-        } else {
-          map.addSource('traffic', { type: 'geojson', data: payload.traffic });
-          map.addLayer({
-            id: 'traffic-line',
-            type: 'line',
-            source: 'traffic',
-            layout: { 'line-cap': 'butt', 'line-join': 'miter' },
-            paint: {
-              'line-width': 6,
-              'line-color': [
-                'match', ['get', 'traffic_level'],
-                'clear', '#2F8FD8',
-                'slow', '#F5B000',
-                'heavy', '#D92D20',
-                '#2F8FD8'
-              ]
-            }
-          });
-        }
+      const onRoute = clipTrafficToRoute(payload.route, payload.traffic);
+      const trafficData = { type: 'FeatureCollection', features: onRoute };
+      if (map.getSource('traffic')) {
+        map.getSource('traffic').setData(trafficData);
+      } else {
+        map.addSource('traffic', { type: 'geojson', data: trafficData });
+        map.addLayer({
+          id: 'traffic-line',
+          type: 'line',
+          source: 'traffic',
+          layout: { 'line-cap': 'butt', 'line-join': 'round' },
+          paint: {
+            'line-width': 6,
+            'line-color': [
+              'match', ['get', 'traffic_level'],
+              'clear', '#1E9E5A',
+              'slow', '#F5B000',
+              'heavy', '#D92D20',
+              '#2B3A67'
+            ]
+          }
+        });
       }
+      showLegend(onRoute.length > 0);
 
       if (payload.segments && payload.segments.features) {
         if (map.getSource('segments')) {
@@ -190,7 +263,8 @@ export function MapLibreView({
             type: 'line',
             source: 'segments',
             paint: {
-              'line-width': 7,
+              'line-width': 15,
+              'line-opacity': 0.45,
               'line-color': [
                 'match', ['get', 'risk_level'],
                 'HIGH', '#FF5964',
@@ -199,8 +273,10 @@ export function MapLibreView({
                 '#94A3B8'
               ]
             }
-          });
+          }, map.getLayer('route-casing') ? 'route-casing' : undefined);
         }
+      } else if (map.getSource('segments')) {
+        map.getSource('segments').setData({ type: 'FeatureCollection', features: [] });
       }
 
       hazardMarkers.forEach(m => m.remove());
@@ -238,7 +314,7 @@ export function MapLibreView({
   const pushData = () => {
     const payload = JSON.stringify({
       route: routeGeoJson || null,
-      segments: segmentsGeoJson || null,
+      segments: isNavigating ? null : segmentsGeoJson || null,
       traffic: trafficGeoJson || null,
       hazards,
     });
@@ -247,7 +323,7 @@ export function MapLibreView({
 
   useEffect(() => {
     pushData();
-  }, [routeGeoJson, segmentsGeoJson, trafficGeoJson, hazards]);
+  }, [routeGeoJson, segmentsGeoJson, trafficGeoJson, hazards, isNavigating]);
 
   useEffect(() => {
     const cam = JSON.stringify({

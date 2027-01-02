@@ -7,6 +7,16 @@ import { api, setOfflineCache } from '../../services/api';
 import { GeocodingResult, searchDestination } from '../../services/geocoding';
 import { useNavigationState } from '../../context/NavigationContext';
 
+// Lets a typed or pasted "latitude, longitude" be used as a place.
+function parseCoordinates(text: string): GeocodingResult | null {
+  const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lon = Number(m[2]);
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { label: `Pin ${lat}, ${lon}`, lat, lon } as GeocodingResult;
+}
+
 export default function PlanJourneyScreen() {
   const router = useRouter();
   const {
@@ -25,12 +35,16 @@ export default function PlanJourneyScreen() {
 
   useEffect(() => {
     if (!originQuery.trim() || (origin && origin.label === originQuery)) { setOriginSuggestions([]); return; }
+    const pin = parseCoordinates(originQuery);
+    if (pin) { setOriginSuggestions([pin]); return; }
     const t = setTimeout(() => { searchDestination(originQuery).then(setOriginSuggestions).catch(() => setOriginSuggestions([])); }, 450);
     return () => clearTimeout(t);
   }, [originQuery, origin]);
 
   useEffect(() => {
     if (!destQuery.trim() || (destination && destination.label === destQuery)) { setDestSuggestions([]); return; }
+    const pin = parseCoordinates(destQuery);
+    if (pin) { setDestSuggestions([pin]); return; }
     const t = setTimeout(() => { searchDestination(destQuery).then(setDestSuggestions).catch(() => setDestSuggestions([])); }, 450);
     return () => clearTimeout(t);
   }, [destQuery, destination]);

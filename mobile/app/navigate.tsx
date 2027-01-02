@@ -34,6 +34,8 @@ export default function ActiveNavigationScreen() {
   const [dismissedIds, setDismissedIds] = useState<Record<number, boolean>>({});
   const announcedIds = useRef<Record<number, boolean>>({});
   const watchRef = useRef<Location.LocationSubscription | null>(null);
+  const simulatingRef = useRef(false);
+  simulatingRef.current = simulating;
 
   useEffect(() => {
     if (!simulating) return;
@@ -56,7 +58,7 @@ export default function ActiveNavigationScreen() {
       watchRef.current = await Location.watchPositionAsync(
         { accuracy: Location.Accuracy.High, distanceInterval: 15, timeInterval: 3000 },
         (loc) => {
-          if (!mounted) return;
+          if (!mounted || simulatingRef.current) return;
           setCoords({ lat: loc.coords.latitude, lon: loc.coords.longitude });
           if (loc.coords.heading !== null && loc.coords.heading >= 0) {
             setHeading(loc.coords.heading);
@@ -96,7 +98,7 @@ export default function ActiveNavigationScreen() {
     );
   }, [upcomingHazard, voiceEnabled]);
 
-  const nextStep = route?.steps?.[0];
+  let progressFraction = 0;
   const remainingMetrics = (() => {
     if (!route) return null;
     const totalKm = Number(route.distance_km || 0);
@@ -129,14 +131,38 @@ export default function ActiveNavigationScreen() {
     for (let i = bestSegIdx + 1; i < poly.length - 1; i++) {
       remM += haversineMeters(poly[i][1], poly[i][0], poly[i + 1][1], poly[i + 1][0]);
     }
+    let routeM = 0;
+    for (let i = 0; i < poly.length - 1; i++) {
+      routeM += haversineMeters(poly[i][1], poly[i][0], poly[i + 1][1], poly[i + 1][0]);
+    }
+    if (routeM > 0) progressFraction = Math.max(0, Math.min(1, 1 - remM / routeM));
     const remKm = Math.min(totalKm, Math.max(0.1, Number((remM / 1000).toFixed(1))));
     const remMin = Math.max(1, Math.round((remKm / totalKm) * totalMin));
     return { km: remKm, min: remMin };
   })();
 
+  // Each step's manoeuvre is at its start, so show the first one still ahead.
+  const nextStep = (() => {
+    const steps: any[] = route?.steps || [];
+    if (steps.length === 0) return null;
+    const stepsTotalM = steps.reduce((sum, st) => sum + Number(st.distance_m || 0), 0);
+    const travelledM = progressFraction * stepsTotalM;
+    let startM = 0;
+    for (let i = 0; i < steps.length; i++) {
+      if (i > 0 && startM > travelledM + 15) {
+        return { instruction: steps[i].instruction, distance_m: Math.round(startM - travelledM) };
+      }
+      startM += Number(steps[i].distance_m || 0);
+    }
+    return {
+      instruction: 'Arrive at destination',
+      distance_m: Math.max(0, Math.round(stepsTotalM - travelledM)),
+    };
+  })();
+
   const handleEnd = async () => {
     if (activeJourneyId) {
-      await api.endJourney(activeJourneyId).catch(() => {});
+      await api.endJourney(activeJourneyId).catch(() => { });
       setActiveJourneyId(null);
     }
     router.back();
@@ -188,7 +214,7 @@ export default function ActiveNavigationScreen() {
             <TouchableOpacity
               style={styles.stillBtn}
               onPress={() => {
-                api.confirmReport(upcomingHazard.id).catch(() => {});
+                if (!simulating) api.confirmReport(upcomingHazard.id).catch(() => { });
                 setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
               }}
             >
@@ -197,7 +223,7 @@ export default function ActiveNavigationScreen() {
             <TouchableOpacity
               style={styles.notBtn}
               onPress={() => {
-                api.dismissReport(upcomingHazard.id).catch(() => {});
+                if (!simulating) api.dismissReport(upcomingHazard.id).catch(() => { });
                 setDismissedIds((p) => ({ ...p, [upcomingHazard.id]: true }));
               }}
             >
@@ -208,7 +234,7 @@ export default function ActiveNavigationScreen() {
       )}
 
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <View>
+        <View style={{ flex: 1, paddingRight: 8 }}>
           <Text style={styles.etaBig}>
             {remainingMetrics ? `${remainingMetrics.min} MIN` : 'ACTIVE'}
           </Text>
@@ -217,8 +243,8 @@ export default function ActiveNavigationScreen() {
             {simulating
               ? 'SIMULATION'
               : route?.traffic_aware
-              ? 'LIVE TRAFFIC'
-              : 'ESTIMATE WITHOUT TRAFFIC'}
+                ? 'LIVE TRAFFIC'
+                : 'ESTIMATE WITHOUT TRAFFIC'}
           </Text>
           {verifiedHazards.length === 0 && (
             <Text style={styles.etaSub}>NO VERIFIED HAZARDS ON THIS ROUTE</Text>
@@ -314,7 +340,7 @@ const styles = StyleSheet.create({
   etaSub: { fontFamily: Fonts.mono, fontSize: 11, color: BrandColors.ink, ...Typography.tabular },
   endBtn: {
     minHeight: 48,
-    paddingHorizontal: 22,
+    paddingHorizontal: 12,
     borderWidth: 1.5,
     borderColor: BrandColors.ink,
     justifyContent: 'center',
