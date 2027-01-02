@@ -98,18 +98,24 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
             geom_expr,
         ).all()
     ]
+    now_utc = datetime.now(timezone.utc)
     all_hazards = [
         {
             "id": h.id,
             "segment_id": h.segment_id,
             "category": h.category,
             "description": h.description,
+            "severity": h.severity,
             "status": h.status,
             "latitude": h.latitude,
             "longitude": h.longitude,
             "created_at": h.created_at.isoformat() if h.created_at else None,
         }
         for h in db.query(HazardReport).all()
+        if not (
+            h.expires_at is not None
+            and (h.expires_at.replace(tzinfo=timezone.utc) if h.expires_at.tzinfo is None else h.expires_at) <= now_utc
+        )
     ]
 
     scored_routes = []
@@ -170,7 +176,7 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
                     "category": h["category"],
                     "latitude": h["latitude"],
                     "longitude": h["longitude"],
-                    "severity": "HIGH" if h["status"] == "verified" else "MEDIUM",
+                    "severity": h["severity"],
                     "verification_status": h["status"],
                     "source": "community_report",
                     "distance_from_route_m": dist_m,

@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
@@ -173,6 +173,13 @@ def list_reports(
     q = db.query(HazardReport)
     if status_filter:
         q = q.filter(HazardReport.status == status_filter)
+    else:
+        q = q.filter(~HazardReport.status.in_(["rejected", "resolved", "expired"]))
+
+    if status_filter not in {"rejected", "resolved", "expired"}:
+        now_utc = datetime.now(timezone.utc)
+        q = q.filter(or_(HazardReport.expires_at.is_(None), HazardReport.expires_at > now_utc))
+
     items = q.order_by(HazardReport.created_at.desc()).limit(100).all()
     return [
         {

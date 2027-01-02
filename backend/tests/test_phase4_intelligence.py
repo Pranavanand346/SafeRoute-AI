@@ -221,3 +221,77 @@ def test_routes_plan_empty_traffic_features_sets_false(monkeypatch):
     assert d["traffic_context"]["traffic_available"] is False
     assert d["traffic_context"]["status"] == "No traffic delay data returned"
     assert d["routes"][0]["traffic_aware"] is False
+
+
+def test_hazard_expiry_active_filter_and_severity_preserved(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.db.database import SessionLocal
+    from app.db.models import HazardReport
+    import app.api.routes.navigation as nav_mod
+
+    async def fake_osrm(*a, **kw):
+        return [{"route_index": 0, "distance_km": 5.0, "duration_min": 8.0, "geometry": {"type": "LineString", "coordinates": [[79.985, 12.685], [79.995, 12.695]]}}]
+
+    async def fake_weather(*a, **kw):
+        return {"is_live": False, "condition": "Unknown"}
+
+    async def fake_tomtom(*a, **kw):
+        return None
+
+    monkeypatch.setattr(nav_mod, "fetch_osrm_routes", fake_osrm)
+    monkeypatch.setattr(nav_mod, "fetch_live_weather", fake_weather)
+    monkeypatch.setattr(nav_mod, "fetch_tomtom_traffic_route", fake_tomtom)
+
+    now = datetime.now(timezone.utc)
+    db = SessionLocal()
+    created_ids = []
+    try:
+        rows = [
+            HazardReport(category="pothole", description="exp_pend", severity="high", status="pending", latitude=12.685, longitude=79.985, expires_at=now - timedelta(hours=1)),
+            HazardReport(category="pothole", description="exp_ver", severity="low", status="verified", latitude=12.685, longitude=79.985, expires_at=now - timedelta(minutes=5)),
+            HazardReport(category="pothole", description="no_exp_ver_low", severity="low", status="verified", latitude=12.685, longitude=79.985, expires_at=None),
+            HazardReport(category="pothole", description="active_pend_high", severity="high", status="pending", latitude=12.685, longitude=79.985, expires_at=now + timedelta(hours=2)),
+            HazardReport(category="pothole", description="rej_rep", severity="medium", status="rejected", latitude=12.685, longitude=79.985, expires_at=None),
+            HazardReport(category="pothole", description="res_rep", severity="medium", status="resolved", latitude=12.685, longitude=79.985, expires_at=None),
+        ]
+        db.add_all(rows)
+        db.commit()
+        for r in rows:
+            db.refresh(r)
+            created_ids.append(r.id)
+
+        client = TestClient(app)
+
+        # 1. Default GET /api/v1/reports excludes expired, rejected, resolved
+        resp = client.get("/api/v1/reports")
+        assert resp.status_code == 200
+        returned_ids = {item["id"] for item in resp.json()}
+        assert created_ids[0] not in returned_ids
+        assert created_ids[1] not in returned_ids
+        assert created_ids[2] in returned_ids
+        assert created_ids[3] in returned_ids
+        assert created_ids[4] not in returned_ids
+        assert created_ids[5] not in returned_ids
+
+        # 2. Explicit status_filter="rejected" still returns rejected
+        rej_resp = client.get("/api/v1/reports?status_filter=rejected")
+        assert rej_resp.status_code == 200
+        assert created_ids[4] in {item["id"] for item in rej_resp.json()}
+
+        # 3. POST /api/v1/routes/plan excludes expired and preserves actual severity
+        plan_resp = client.post(
+            "/api/v1/routes/plan",
+            json={"origin_lat": 12.685, "origin_lon": 79.985, "dest_lat": 12.695, "dest_lon": 79.995, "vehicle_category": "car"},
+        )
+        assert plan_resp.status_code == 200
+        hazards_by_id = {h["id"]: h for h in plan_resp.json()["routes"][0]["matched_hazards"]}
+        assert created_ids[0] not in hazards_by_id
+        assert created_ids[1] not in hazards_by_id
+        assert hazards_by_id[created_ids[2]]["severity"] == "low"
+        assert hazards_by_id[created_ids[3]]["severity"] == "high"
+    finally:
+        db.query(HazardReport).filter(HazardReport.id.in_(created_ids)).delete(synchronize_session=False)
+        db.commit()
+        db.close()
