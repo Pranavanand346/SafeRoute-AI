@@ -121,8 +121,11 @@ async def plan_routes(payload: RoutePlanRequest, db: Session = Depends(get_db)):
     scored_routes = []
     for r in routes:
         if tomtom_route and tomtom_route.get("duration_min") is not None and tomtom_route.get("duration_min") > 0 and r.get("route_index") == 0:
+            r["osrm_duration_min"] = r.get("duration_min")
             r["duration_min"] = tomtom_route["duration_min"]
             r["traffic_aware"] = has_live_traffic
+            for st in r.get("steps") or []:
+                st["duration_s"] = None
         else:
             r["traffic_aware"] = False
         coords = r.get("geometry", {}).get("coordinates", [])

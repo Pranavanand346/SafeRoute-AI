@@ -303,7 +303,13 @@ def test_tomtom_eta_restored_with_empty_traffic_and_osrm_fallback(monkeypatch):
     import app.api.routes.navigation as nav_mod
 
     async def fake_osrm(*a, **kw):
-        return [{"route_index": 0, "distance_km": 25.0, "duration_min": 20.0, "geometry": {"type": "LineString", "coordinates": [[79.985, 12.685], [79.995, 12.695]]}}]
+        return [{
+            "route_index": 0,
+            "distance_km": 25.0,
+            "duration_min": 20.0,
+            "geometry": {"type": "LineString", "coordinates": [[79.985, 12.685], [79.995, 12.695]]},
+            "steps": [{"instruction": "Turn right", "distance_m": 500, "duration_s": 1200, "location": [79.985, 12.685]}],
+        }]
 
     async def fake_weather(*a, **kw):
         return {"is_live": False, "condition": "Unknown"}
@@ -329,6 +335,8 @@ def test_tomtom_eta_restored_with_empty_traffic_and_osrm_fallback(monkeypatch):
     assert r1.status_code == 200
     d1 = r1.json()
     assert d1["routes"][0]["duration_min"] == 42.0
+    assert d1["routes"][0]["osrm_duration_min"] == 20.0
+    assert d1["routes"][0]["steps"][0]["duration_s"] is None
     assert d1["routes"][0]["traffic_aware"] is False
     assert d1["traffic_context"]["traffic_available"] is False
 
@@ -337,5 +345,6 @@ def test_tomtom_eta_restored_with_empty_traffic_and_osrm_fallback(monkeypatch):
     assert r2.status_code == 200
     d2 = r2.json()
     assert d2["routes"][0]["duration_min"] == 20.0
+    assert d2["routes"][0]["steps"][0]["duration_s"] == 1200
     assert d2["routes"][0]["traffic_aware"] is False
     assert d2["traffic_context"]["traffic_available"] is False
