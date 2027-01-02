@@ -348,3 +348,73 @@ def test_tomtom_eta_restored_with_empty_traffic_and_osrm_fallback(monkeypatch):
     assert d2["routes"][0]["steps"][0]["duration_s"] == 1200
     assert d2["routes"][0]["traffic_aware"] is False
     assert d2["traffic_context"]["traffic_available"] is False
+
+
+def test_tomtom_flow_fallback_and_rate_limit(monkeypatch):
+    import asyncio
+    import httpx
+    import app.services.traffic_service as ts
+
+    ts._ROUTE_CACHE.clear()
+    monkeypatch.setattr(ts.settings, "TOMTOM_API_KEY", "test-key")
+
+    class FakeResp:
+        def __init__(self, status_code, data):
+            self.status_code = status_code
+            self._data = data
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise httpx.HTTPStatusError("err", request=None, response=None)
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, flow_status=200):
+            self.flow_status = flow_status
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url, params=None):
+            if "calculateRoute" in url:
+                return FakeResp(200, {
+                    "routes": [{
+                        "summary": {"lengthInMeters": 33170, "travelTimeInSeconds": 3360},
+                        "legs": [{"points": [{"latitude": 12.68, "longitude": 79.98}, {"latitude": 12.75, "longitude": 80.02}, {"latitude": 12.82, "longitude": 80.05}]}],
+                        "sections": [],
+                    }]
+                })
+            if self.flow_status != 200:
+                return FakeResp(self.flow_status, {})
+            return FakeResp(200, {
+                "flowSegmentData": {
+                    "currentSpeed": 22,
+                    "freeFlowSpeed": 60,
+                    "roadClosure": False,
+                    "coordinates": {"coordinate": [{"latitude": 12.75, "longitude": 80.02}, {"latitude": 12.76, "longitude": 80.03}]},
+                }
+            })
+
+    monkeypatch.setattr(ts.httpx, "AsyncClient", lambda **kw: FakeClient(flow_status=200))
+    res = asyncio.run(ts.fetch_tomtom_traffic_route(12.68, 79.98, 12.82, 80.05))
+    assert res is not None
+    assert res["traffic_available"] is True
+    assert res["valid_features"] >= 1
+    assert res["duration_min"] == 56.0
+    props = res["traffic_geojson"]["features"][0]["properties"]
+    assert props["traffic_level"] == "heavy"
+    assert props["source"] == "tomtom_flow"
+    assert "timestamp" in props
+
+    ts._ROUTE_CACHE.clear()
+    monkeypatch.setattr(ts.httpx, "AsyncClient", lambda **kw: FakeClient(flow_status=429))
+    res_rl = asyncio.run(ts.fetch_tomtom_traffic_route(12.68, 79.98, 12.82, 80.05))
+    assert res_rl is not None
+    assert res_rl["traffic_available"] is False
+    assert res_rl["valid_features"] == 0
+    assert res_rl["duration_min"] == 56.0
