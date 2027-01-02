@@ -295,3 +295,47 @@ def test_hazard_expiry_active_filter_and_severity_preserved(monkeypatch):
         db.query(HazardReport).filter(HazardReport.id.in_(created_ids)).delete(synchronize_session=False)
         db.commit()
         db.close()
+
+
+def test_tomtom_eta_restored_with_empty_traffic_and_osrm_fallback(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    import app.api.routes.navigation as nav_mod
+
+    async def fake_osrm(*a, **kw):
+        return [{"route_index": 0, "distance_km": 25.0, "duration_min": 20.0, "geometry": {"type": "LineString", "coordinates": [[79.985, 12.685], [79.995, 12.695]]}}]
+
+    async def fake_weather(*a, **kw):
+        return {"is_live": False, "condition": "Unknown"}
+
+    async def fake_tomtom_empty(*a, **kw):
+        return {
+            "valid_features": 0,
+            "traffic_available": False,
+            "status": "No traffic delay data returned",
+            "duration_min": 42.0,
+            "traffic_geojson": {"type": "FeatureCollection", "features": []},
+        }
+
+    async def fake_tomtom_none(*a, **kw):
+        return None
+
+    monkeypatch.setattr(nav_mod, "fetch_osrm_routes", fake_osrm)
+    monkeypatch.setattr(nav_mod, "fetch_live_weather", fake_weather)
+    monkeypatch.setattr(nav_mod, "fetch_tomtom_traffic_route", fake_tomtom_empty)
+
+    client = TestClient(app)
+    r1 = client.post("/api/v1/routes/plan", json={"origin_lat": 12.685, "origin_lon": 79.985, "dest_lat": 12.695, "dest_lon": 79.995, "vehicle_category": "car"})
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["routes"][0]["duration_min"] == 42.0
+    assert d1["routes"][0]["traffic_aware"] is False
+    assert d1["traffic_context"]["traffic_available"] is False
+
+    monkeypatch.setattr(nav_mod, "fetch_tomtom_traffic_route", fake_tomtom_none)
+    r2 = client.post("/api/v1/routes/plan", json={"origin_lat": 12.685, "origin_lon": 79.985, "dest_lat": 12.695, "dest_lon": 79.995, "vehicle_category": "car"})
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["routes"][0]["duration_min"] == 20.0
+    assert d2["routes"][0]["traffic_aware"] is False
+    assert d2["traffic_context"]["traffic_available"] is False
